@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="tr" data-theme="vitrine">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İslam Dünyasında Kitabın Tarihi — interaktif</title>
+<meta name="description" content="Johannes Pedersen'in klasik eserinin interaktif, sesli dinlemeye uygun özeti; modern notlarla.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Amiri:wght@400;700&family=Reem+Kufi:wght@400;600&family=Aref+Ruqaa:wght@400;700&family=Lateef&family=Noto+Sans+Phoenician&family=Noto+Sans+Imperial+Aramaic&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+
+<style>
+:root{
+  --display:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --body:'Spectral','Iowan Old Style',Georgia,serif;
+  --ui:'Inter',system-ui,-apple-system,sans-serif;
+  /* vitrine (default) — aged leather, gold leaf, lapis */
+  --bg:#14110c; --bg-2:#1c1812; --bg-3:#241e16;
+  --ink:#ece1cb; --ink-2:#b8aa8d; --ink-3:#8b7d63;
+  --gold:#c8a24c; --gold-2:#e7c873; --gold-deep:#937327;
+  --gold-glow:rgba(200,162,76,.20);
+  --lapis:#6e9bd1; --rubric:#d3826a;
+  --line:rgba(200,162,76,.18); --line-soft:rgba(200,162,76,.10);
+  --shadow:0 30px 70px -40px rgba(0,0,0,.8);
+}
+:root[data-theme="parchment"]{
+  --bg:#efe6d1; --bg-2:#e8ddc4; --bg-3:#e1d4b6;
+  --ink:#2a2013; --ink-2:#5b4d37; --ink-3:#867754;
+  --gold:#977425; --gold-2:#b48f33; --gold-deep:#74591d;
+  --gold-glow:rgba(151,116,37,.18);
+  --lapis:#2c4f7c; --rubric:#9c3022;
+  --line:rgba(116,89,29,.24); --line-soft:rgba(116,89,29,.12);
+  --shadow:0 30px 70px -45px rgba(80,60,20,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html.js .reveal{opacity:0;transform:translateY(16px)}
+html.js .reveal.is-visible{opacity:1;transform:none;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--body);font-size:1.14rem;line-height:1.78;font-weight:400;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  transition:background .6s ease,color .6s ease}
+::selection{background:var(--gold-glow);color:var(--ink)}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:3px}
+img,svg{display:block}
+
+/* progress + topbar */
+.progress{position:fixed;inset:0 auto auto 0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--gold-deep),var(--gold-2),var(--gold))}
+.topbar{position:fixed;inset:0 0 auto 0;height:54px;z-index:55;display:flex;
+  align-items:center;justify-content:space-between;gap:1rem;padding:0 clamp(.9rem,3vw,2rem);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px) saturate(1.1);
+  border-bottom:1px solid var(--line-soft)}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--ink)}
+.brand__mark{color:var(--gold);font-size:1.05rem;transform:translateY(-1px)}
+.brand__txt{font-family:var(--display);font-size:1.06rem;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.topbar__actions{display:flex;align-items:center;gap:.4rem}
+.btn{font-family:var(--ui);font-size:.74rem;letter-spacing:.02em;color:var(--ink-2);
+  background:transparent;border:1px solid var(--line);border-radius:999px;
+  padding:.46em .9em;cursor:pointer;display:inline-flex;align-items:center;gap:.45em;
+  transition:.25s;white-space:nowrap}
+.btn:hover{color:var(--ink);border-color:var(--gold);background:var(--bg-2)}
+.btn__dot{width:7px;height:7px;border-radius:50%;background:var(--gold);transition:.25s}
+body.hide-modern .btn__dot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink-3)}
+@media(max-width:760px){
+  .brand__txt{display:none}
+  #modernToggle .btn__txt{display:none}
+  #themeToggle .btn__txt{display:none}
+}
+
+/* dropdown menu */
+.menu{position:fixed;top:54px;left:0;right:0;z-index:54;background:var(--bg-2);
+  border-bottom:1px solid var(--line);box-shadow:var(--shadow);
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.2rem;
+  padding:1rem clamp(.9rem,3vw,2rem);
+  opacity:0;visibility:hidden;transform:translateY(-10px);transition:.3s}
+.menu.is-open{opacity:1;visibility:visible;transform:none}
+.menu__item{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--ink-2);
+  font-family:var(--ui);font-size:.85rem;padding:.5em .7em;border-radius:6px;transition:.2s}
+.menu__item:hover{background:var(--bg-3);color:var(--ink)}
+.menu__mark{font-family:var(--display);color:var(--gold);width:1.6em;text-align:center;font-size:1rem}
+
+/* right rail (desktop) */
+.rail{position:fixed;right:max(1rem,2vw);top:50%;transform:translateY(-50%);z-index:40;
+  display:none;flex-direction:column;gap:.15rem}
+.rail__item{display:flex;align-items:center;gap:.7rem;justify-content:flex-end;
+  text-decoration:none;padding:.28rem .15rem;color:var(--ink-3);transition:.25s}
+.rail__mark{font-family:var(--display);font-size:.82rem;width:1.6em;text-align:center;
+  border:1px solid transparent;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;transition:.25s}
+.rail__mark--glyph{font-size:.7rem}
+.rail__name{font-family:var(--ui);font-size:.72rem;letter-spacing:.02em;opacity:0;
+  transform:translateX(6px);max-width:0;overflow:hidden;white-space:nowrap;transition:.3s;color:var(--ink-2)}
+.rail__item:hover .rail__name,.rail__item.is-active .rail__name{opacity:1;transform:none;max-width:220px}
+.rail__item:hover .rail__mark{color:var(--gold);border-color:var(--line)}
+.rail__item.is-active{color:var(--ink)}
+.rail__item.is-active .rail__mark{color:var(--bg);background:var(--gold);border-color:var(--gold)}
+@media(min-width:1180px){.rail{display:flex}}
+
+/* HERO */
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;
+  text-align:center;padding:6rem 1.4rem 4rem;overflow:hidden}
+.hero__rosette{position:absolute;top:50%;left:50%;width:min(92vw,760px);aspect-ratio:1;
+  transform:translate(-50%,-54%);opacity:.5;pointer-events:none;z-index:0}
+:root[data-theme="parchment"] .hero__rosette{opacity:.42}
+.hero__inner{position:relative;z-index:1;max-width:780px;display:flex;flex-direction:column;align-items:center}
+.hero__eyebrow{font-family:var(--ui);font-size:.74rem;letter-spacing:.42em;text-transform:uppercase;
+  color:var(--gold);margin:0 0 1.4rem;padding-left:.42em}
+.hero__title{font-family:var(--display);font-weight:500;line-height:.98;margin:0;
+  font-size:clamp(3.1rem,11vw,7rem);letter-spacing:-.005em}
+.hero__title .gold{display:block;background:linear-gradient(160deg,var(--gold-deep),var(--gold-2) 48%,var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic;font-weight:500}
+.hero__rule{width:64px;height:1px;background:var(--gold);margin:2.1rem 0 1.6rem;position:relative}
+.hero__rule::before{content:"✦";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:var(--bg);padding:0 .5rem;color:var(--gold);font-size:.8rem}
+.hero__author{font-family:var(--ui);font-size:.82rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-2);margin:0}
+.hero__sub{font-family:var(--display);font-style:italic;font-size:1.18rem;color:var(--ink-2);margin:.7rem 0 0;max-width:34ch}
+.hero__chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:2.2rem}
+.chip{font-family:var(--ui);font-size:.7rem;letter-spacing:.08em;color:var(--ink-2);
+  border:1px solid var(--line);border-radius:999px;padding:.42em .9em}
+.scrollcue{position:absolute;left:50%;bottom:1.6rem;transform:translateX(-50%);z-index:1;
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;color:var(--ink-3);
+  font-family:var(--ui);font-size:.62rem;letter-spacing:.28em;text-transform:uppercase}
+.scrollcue svg{width:16px;height:24px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(5px);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rosette__spin{transform-origin:200px 200px;animation:spin 120s linear infinite}
+
+/* MAIN + chapters */
+main{position:relative}
+.chapter{max-width:760px;margin:0 auto;padding:clamp(3.4rem,8vw,6rem) clamp(1.3rem,5vw,2rem);
+  scroll-margin-top:74px;border-top:1px solid var(--line-soft)}
+.chapter:first-of-type{border-top:0}
+.chapter__head{text-align:center;margin-bottom:2.6rem}
+.chapter__marker{width:62px;height:62px;border-radius:50%;margin:0 auto 1.2rem;
+  display:grid;place-items:center;border:1px solid var(--gold);position:relative}
+.chapter__marker::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid var(--line)}
+.chapter__numeral{font-family:var(--display);font-size:1.55rem;font-weight:600;letter-spacing:.02em;
+  background:linear-gradient(150deg,var(--gold-deep),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chapter__marker--glyph{font-size:1.4rem;color:var(--gold)}
+.chapter__eyebrow{font-family:var(--ui);font-size:.7rem;letter-spacing:.34em;text-transform:uppercase;
+  color:var(--gold);margin:0 0 .7rem;padding-left:.34em}
+.chapter__title{font-family:var(--display);font-weight:500;font-size:clamp(2rem,5.4vw,3.1rem);
+  line-height:1.05;margin:0;letter-spacing:-.01em}
+.orn{display:flex;align-items:center;justify-content:center;gap:.7rem;width:min(190px,55%);margin:1.3rem auto 0}
+.orn::before,.orn::after{content:"";height:1px;flex:1}
+.orn::before{background:linear-gradient(90deg,transparent,var(--gold))}
+.orn::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.orn i{width:6px;height:6px;background:var(--gold);transform:rotate(45deg)}
+.chapter__body>p{margin:0 0 1.35em}
+.chapter__body>p:last-child{margin-bottom:0}
+.dropcap{float:left;font-family:var(--display);font-weight:600;line-height:.78;
+  font-size:4.7em;padding:.02em .1em 0 0;margin:.04em .12em -.04em 0;
+  background:linear-gradient(145deg,var(--gold-deep),var(--gold-2) 55%,var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.is-intro .chapter__title,.is-modern .chapter__title{font-style:italic}
+
+/* modern note */
+.note{position:relative;margin:2.3em 0;padding:1.4em 1.55em 1.45em 1.7em;background:var(--bg-2);
+  border:1px solid var(--line-soft);border-left:3px solid var(--rubric);border-radius:3px;
+  font-size:.97em;max-height:4200px;overflow:hidden;
+  transition:max-height .55s ease,opacity .4s ease,padding .4s ease,margin .4s ease,border-width .4s ease}
+body.hide-modern .note{max-height:0;opacity:0;margin:0;padding-top:0;padding-bottom:0;border-width:0}
+.note__tag{display:inline-block;font-family:var(--ui);font-size:.62rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--rubric);border:1px solid var(--rubric);
+  padding:.2em .7em;border-radius:999px;margin-bottom:.85em}
+.note p{margin:.55em 0;color:var(--ink-2)}
+.note p:last-child{margin-bottom:0}
+
+/* generic section heads (timeline / journey) */
+.feature{max-width:1040px;margin:0 auto;padding:clamp(3.4rem,8vw,5.5rem) clamp(1.3rem,5vw,2rem);
+  scroll-margin-top:74px;border-top:1px solid var(--line-soft)}
+.feature__head{text-align:center;max-width:680px;margin:0 auto 2.6rem}
+.feature__eyebrow{font-family:var(--ui);font-size:.7rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin:0 0 .7rem}
+.feature__title{font-family:var(--display);font-weight:500;font-size:clamp(2rem,5vw,2.9rem);margin:0;line-height:1.05}
+.feature__lede{color:var(--ink-2);font-family:var(--display);font-style:italic;font-size:1.12rem;margin:.9rem 0 0}
+
+/* timeline */
+.tl-wrap{position:relative}
+.tl-track{display:flex;gap:0;overflow-x:auto;padding:1.6rem .5rem .6rem;scroll-snap-type:x proximity;
+  -ms-overflow-style:none;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.tl-track::-webkit-scrollbar{height:6px}
+.tl-track::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.tl-track::before{content:"";position:absolute;left:.5rem;right:.5rem;top:calc(1.6rem + 6px);height:1px;background:var(--line)}
+.tl-item{flex:0 0 auto;width:148px;background:none;border:0;cursor:pointer;color:inherit;font:inherit;
+  display:flex;flex-direction:column;align-items:center;gap:.45rem;scroll-snap-align:center;padding:0 .3rem}
+.tl-dot{width:13px;height:13px;border-radius:50%;background:var(--bg);border:1.5px solid var(--gold);
+  position:relative;z-index:1;transition:.25s}
+.tl-item:hover .tl-dot{transform:scale(1.12)}
+.tl-item.is-active .tl-dot{background:var(--gold);box-shadow:0 0 0 5px var(--gold-glow);transform:scale(1.15)}
+.tl-year{font-family:var(--display);font-size:1.2rem;color:var(--gold);font-weight:500;line-height:1}
+.tl-label{font-family:var(--ui);font-size:.72rem;letter-spacing:.02em;text-align:center;color:var(--ink-3);line-height:1.35;max-width:130px;transition:.2s}
+.tl-item.is-active .tl-label,.tl-item:hover .tl-label{color:var(--ink-2)}
+.tl-hint{text-align:center;font-family:var(--ui);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:.2rem 0 1.4rem}
+.tl-detail{max-width:640px;margin:1rem auto 0;text-align:center;min-height:5em}
+.tl-detail__year{font-family:var(--display);font-weight:600;font-size:1.7rem;color:var(--gold);display:block}
+.tl-detail__text{color:var(--ink-2);margin:.4rem 0 0;font-size:1.04rem}
+
+/* journey */
+.journey{max-width:940px;margin:0 auto}
+.journey__steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;position:relative}
+.journey__line{position:absolute;left:11%;right:11%;top:35px;height:2px;background:var(--line)}
+.journey__line::after{content:"";position:absolute;inset:0 100% 0 0;
+  background:linear-gradient(90deg,var(--gold-deep),var(--gold));transition:right 1.8s cubic-bezier(.4,0,.2,1)}
+.journey.is-live .journey__line::after{right:0}
+.j-step{text-align:center;position:relative}
+.j-ic{width:72px;height:72px;border-radius:50%;margin:0 auto .9rem;display:grid;place-items:center;
+  border:1px solid var(--gold);background:var(--bg);color:var(--gold);position:relative;z-index:1}
+.j-ic svg{width:30px;height:30px}
+.j-num{font-family:var(--ui);font-size:.62rem;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase}
+.j-title{font-family:var(--display);font-size:1.3rem;margin:.25rem 0 0}
+.j-desc{font-family:var(--ui);font-size:.82rem;line-height:1.55;color:var(--ink-2);margin:.4rem 0 0}
+.journey__loop{text-align:center;font-family:var(--display);font-style:italic;font-size:1.18rem;
+  color:var(--ink-2);max-width:46ch;margin:2.6rem auto 0;position:relative;padding-top:1.6rem}
+.journey__loop::before{content:"↻";position:absolute;top:0;left:50%;transform:translateX(-50%);color:var(--gold);font-size:1.3rem;font-style:normal}
+@media(max-width:680px){.journey__steps{grid-template-columns:1fr;gap:1.8rem}.journey__line{display:none}}
+
+/* footer */
+.foot{border-top:1px solid var(--line);text-align:center;
+  padding:clamp(3rem,7vw,4.5rem) 1.4rem 4rem;max-width:680px;margin:0 auto}
+.foot__mark{color:var(--gold);font-size:1.2rem;margin-bottom:1rem}
+.foot p{color:var(--ink-2);font-family:var(--display);font-style:italic;font-size:1.16rem;margin:0 0 1.2rem}
+.foot small{display:block;font-family:var(--ui);font-size:.72rem;line-height:1.7;color:var(--ink-3);letter-spacing:.01em;max-width:52ch;margin:1.4rem auto 0}
+.totop{margin-top:2rem;font-family:var(--ui);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:.6em 1.3em;display:inline-block;transition:.25s}
+.totop:hover{color:var(--ink);border-color:var(--gold)}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .rosette__spin{animation:none}
+  .scrollcue svg{animation:none}
+  .journey__line::after{transition:none}
+  html.js .reveal{opacity:1;transform:none}
+}
+
+/* ---------- visual feature components ---------- */
+.sub-h{font-family:var(--display);font-weight:500;font-size:1.5rem;text-align:center;margin:3rem 0 1.4rem;letter-spacing:-.01em}
+.plate{background:var(--bg-2);border:1px solid var(--line-soft);border-radius:10px;padding:clamp(.8rem,2.5vw,1.6rem);margin-top:.4rem}
+.map-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.map-scroll::-webkit-scrollbar{height:6px}.map-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.map{min-width:660px}
+.mapsvg{width:100%;height:auto;display:block}
+.map-hint{display:none;text-align:center;font-family:var(--ui);font-size:.63rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:.7rem 0 0}
+@media(max-width:720px){.map-hint{display:block}}
+.map-frame{fill:none;stroke:var(--line);stroke-width:1}
+.graticule line{stroke:var(--line-soft);stroke-width:1;stroke-dasharray:2 6}
+.land path{fill:var(--gold);fill-opacity:.05;stroke:var(--line-soft);stroke-width:1}
+:root[data-theme="parchment"] .land path{fill-opacity:.07}
+.route{stroke:var(--gold);stroke-width:1.8;stroke-dasharray:3 5;opacity:.85}
+.compass *{stroke:var(--gold)}.cmp-ring,.cmp-ring2{fill:none;stroke-width:1;opacity:.6}
+.cmp-star{fill:var(--gold);stroke:none;opacity:.85}.cmp-star2{fill:var(--gold);fill-opacity:.35;stroke:none}
+.cmp-dot{fill:var(--gold);stroke:none}.cmp-n{fill:var(--gold);stroke:none;font-family:var(--ui);font-size:11px;text-anchor:middle;letter-spacing:.1em}
+.mn__dot{fill:var(--bg);stroke:var(--gold);stroke-width:1.6}
+.mn__halo{fill:none;stroke:var(--gold);stroke-width:1;opacity:.28}
+.mn__book rect{fill:var(--bg);stroke:var(--gold);stroke-width:1.4}.mn__book line{stroke:var(--gold);stroke-width:1.2}
+.mn__name{fill:var(--ink);font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.01em}
+.mn__sub{fill:var(--ink-3);font-family:var(--ui);font-size:11px;letter-spacing:.02em}
+.legend .lg-route{stroke:var(--gold);stroke-width:1.8;stroke-dasharray:3 5}
+.legend .lg-t{fill:var(--ink-2);font-family:var(--ui);font-size:12px}
+.legend .lg-book rect{fill:var(--bg);stroke:var(--gold);stroke-width:1.4}.legend .lg-book line{stroke:var(--gold);stroke-width:1.2}
+.map .mn{opacity:1}
+html.js .map .mn{opacity:0;transform:translateY(4px);transition:opacity .55s ease,transform .55s ease}
+html.js .map.is-live .mn{opacity:1;transform:none}
+html.js .map .route{stroke-dashoffset:1}
+html.js .map.is-live .route{stroke-dashoffset:0;transition:stroke-dashoffset 2.6s ease .2s}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
+@media(max-width:640px){.steps{grid-template-columns:1fr 1fr}}
+.step{background:var(--bg-3);border:1px solid var(--line-soft);border-radius:8px;padding:1rem 1.1rem}
+.step__n{font-family:var(--display);font-weight:600;font-size:1.05rem;color:var(--bg);background:var(--gold);width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;margin-bottom:.6rem}
+.step h4{font-family:var(--display);font-weight:600;font-size:1.18rem;margin:0 0 .25rem}
+.step p{font-family:var(--ui);font-size:.82rem;line-height:1.5;color:var(--ink-2);margin:0}
+.swatches{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-bottom:1.7rem}
+.swatch{display:flex;flex-direction:column;align-items:center;gap:.4rem;width:96px}
+.swatch__c{width:62px;height:62px;border-radius:50%;background:var(--c);border:1px solid var(--line);box-shadow:inset 0 0 0 4px var(--bg)}
+.swatch__n{font-family:var(--display);font-size:1.08rem}
+.swatch__s{font-family:var(--ui);font-size:.7rem;color:var(--ink-3);text-align:center;line-height:1.3}
+.tags{text-align:center}
+.tags-lead{font-family:var(--ui);font-size:.78rem;color:var(--ink-2);margin:0 0 .7rem}
+.tag{display:inline-block;font-family:var(--display);font-style:italic;font-size:1.05rem;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:.18em .9em;margin:.25em}
+.bigstats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.2rem}
+@media(max-width:640px){.bigstats{grid-template-columns:1fr}}
+.bigstat{text-align:center;border:1px solid var(--line-soft);border-radius:10px;padding:1.7rem 1rem;background:var(--bg-2)}
+.bigstat__num{display:block;font-family:var(--display);font-weight:600;font-size:clamp(2.6rem,7vw,3.7rem);line-height:1;background:linear-gradient(150deg,var(--gold-deep),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bigstat__lbl{display:block;font-family:var(--ui);font-size:.78rem;color:var(--ink-2);margin-top:.6rem;line-height:1.4}
+.bars{max-width:760px;margin:0 auto}
+.bar{display:grid;grid-template-columns:140px 1fr auto;align-items:center;gap:.9rem;margin:.7rem 0}
+.bar__lbl{font-family:var(--ui);font-size:.82rem;color:var(--ink-2);text-align:right}
+.bar__track{height:12px;background:var(--bg-3);border-radius:999px;overflow:hidden}
+.bar__fill{display:block;height:100%;width:var(--val);border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold))}
+html.js .bar__fill{width:0;transition:width 1.4s cubic-bezier(.3,.7,.2,1)}
+html.js [data-animate].is-live .bar__fill{width:var(--val)}
+.bar__val{font-family:var(--display);font-size:1rem;color:var(--gold);white-space:nowrap}
+.bars-cap{font-family:var(--ui);font-size:.7rem;letter-spacing:.04em;color:var(--ink-3);text-align:center;margin-top:.9rem}
+@media(max-width:560px){.bar{grid-template-columns:92px 1fr auto;gap:.5rem}.bar__lbl{font-size:.71rem}}
+.pricegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem;max-width:760px;margin:2.2rem auto 0}
+@media(max-width:560px){.pricegrid{grid-template-columns:1fr}}
+.price{border:1px solid var(--line-soft);border-left:3px solid var(--gold);border-radius:6px;padding:1rem 1.2rem;background:var(--bg-2)}
+.price__v{display:block;font-family:var(--display);font-weight:600;font-size:1.5rem;color:var(--ink)}
+.price__v em{font-style:italic;color:var(--gold);font-size:1rem}
+.price__l{display:block;font-family:var(--ui);font-size:.78rem;color:var(--ink-2);margin-top:.3rem;line-height:1.45}
+.notebox{margin:1.9rem auto 0;max-width:760px;padding:1.2rem 1.4rem;background:var(--bg-2);border:1px solid var(--line-soft);border-left:3px solid var(--lapis);border-radius:4px}
+.notebox--rubric{border-left-color:var(--rubric)}
+.notebox__tag{display:inline-block;font-family:var(--ui);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--lapis);border:1px solid var(--lapis);padding:.18em .7em;border-radius:999px;margin-bottom:.7em}
+.notebox--rubric .notebox__tag{color:var(--rubric);border-color:var(--rubric)}
+.notebox p{margin:0;color:var(--ink-2)}.notebox em{color:var(--ink);font-style:italic}
+.bind-svg{width:100%;height:auto;display:block;max-width:760px;margin:0 auto}
+.bind-cover{fill:var(--bg-3);stroke:var(--gold);stroke-width:1.6}
+.bind-rule{fill:none;stroke:var(--gold);stroke-width:1;opacity:.7}
+.bind-gold{fill:none;stroke:var(--gold);stroke-width:1.3}
+.bind-fill{fill:var(--lapis);fill-opacity:.10;stroke:var(--gold);stroke-width:1.2}
+.bind-hinge{fill:var(--bg-2);stroke:var(--gold);stroke-width:1.2}
+.lead{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2 3;fill:none}
+.lead-d{fill:var(--gold)}
+.lab-t{fill:var(--ink);font-family:var(--display);font-weight:600;font-size:17px}
+.lab-s{fill:var(--ink-3);font-family:var(--ui);font-size:10.5px}
+.bind-cap{font-family:var(--ui);font-size:.72rem;color:var(--ink-3);text-align:center;margin:.9rem 0 0}
+.typecards{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem;margin-top:2rem}
+@media(max-width:560px){.typecards{grid-template-columns:1fr}}
+.typecard{border:1px solid var(--line-soft);border-radius:8px;padding:1.1rem 1.2rem;background:var(--bg-2)}
+.typecard h4{font-family:var(--display);font-weight:600;font-size:1.22rem;margin:0 0 .35rem;color:var(--gold)}
+.typecard p{font-family:var(--ui);font-size:.82rem;line-height:1.55;color:var(--ink-2);margin:0}
+.roles{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;margin:2.4rem auto 0}
+.role{text-align:center;border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem;background:var(--bg-2);min-width:104px}
+.role__n{display:block;font-family:var(--display);font-weight:600;font-size:1.12rem}
+.role__d{display:block;font-family:var(--ui);font-size:.7rem;color:var(--ink-3);margin-top:.15rem}
+.role__arr{color:var(--gold);font-size:1.2rem}
+@media(prefers-reduced-motion: reduce){
+ html.js .bar__fill{transition:none;width:var(--val)}
+ html.js .map .mn{opacity:1;transform:none;transition:none}
+ html.js .map .route{stroke-dashoffset:0;transition:none}
+}
+
+
+/* shared interaction */
+.pick{cursor:pointer;font:inherit;color:inherit;background:none;border:0;padding:0}
+.tab{font-family:var(--ui);font-size:.8rem;color:var(--ink-2);background:var(--bg-2);border:1px solid var(--line);border-radius:999px;padding:.5em 1.05em;cursor:pointer;transition:.2s}
+.tab:hover{color:var(--ink);border-color:var(--gold)}
+.tab.is-active{color:var(--bg);background:var(--gold);border-color:var(--gold)}
+.tab-row{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1.5rem auto .2rem}
+.pg-detail{max-width:660px;margin:1.2rem auto 0;text-align:center;min-height:5.4em}
+.pg-detail h4{font-family:var(--display);font-weight:600;font-size:1.45rem;color:var(--gold);margin:0 0 .35rem}
+.pg-detail p{color:var(--ink-2);margin:0;font-size:1.02rem;line-height:1.6}
+/* leaflet */
+.leafmap{height:460px;border-radius:8px;border:1px solid var(--line);background:#e9e2d2;z-index:0}
+@media(max-width:640px){.leafmap{height:360px}}
+.map-cap{font-family:var(--ui);font-size:.72rem;letter-spacing:.04em;color:var(--ink-3);text-align:center;margin:.8rem 0 0}
+.leaflet-container{font-family:var(--ui);background:#e9e2d2}
+.leaflet-popup-content-wrapper{background:var(--bg-2);color:var(--ink);border:1px solid var(--gold);border-radius:6px}
+.leaflet-popup-content{font-family:var(--ui);font-size:.82rem;line-height:1.5;margin:.7rem .9rem}
+.leaflet-popup-content b{font-family:var(--display);font-size:1.05rem;color:var(--gold)}
+.leaflet-popup-tip{background:var(--bg-2);border:1px solid var(--gold)}
+.leaflet-bar a{background:var(--bg-2);color:var(--ink);border-color:var(--line)}
+.leaflet-bar a:hover{background:var(--bg-3)}
+.leaflet-control-attribution{background:rgba(20,17,12,.55);color:var(--ink-3)}
+.leaflet-control-attribution a{color:var(--ink-2)}
+/* papermaking stepper */
+.mill-stage{display:flex;justify-content:center}
+.mill-svg{width:100%;max-width:420px;height:auto}
+.ms-num{fill:var(--gold);opacity:.12;font-family:var(--display);font-weight:600;font-size:130px}
+.ms-line{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ms-fill{fill:var(--gold);fill-opacity:.10;stroke:none}
+.mill-scene{opacity:0;transition:opacity .4s ease}
+.mill-scene.is-hot{opacity:1}
+.mill-controls{display:flex;align-items:center;justify-content:center;gap:1rem;margin:.6rem 0 .2rem}
+.mill-prev,.mill-next{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg-2);color:var(--gold);font-size:1.3rem;line-height:1;cursor:pointer;transition:.2s}
+.mill-prev:hover,.mill-next:hover{border-color:var(--gold);background:var(--bg-3)}
+.mill-dots{display:flex;gap:.5rem}
+.mill-dots .pick{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg-2);color:var(--ink-2);font-family:var(--display);font-size:1.05rem;cursor:pointer;transition:.2s}
+.mill-dots .pick:hover{border-color:var(--gold);color:var(--ink)}
+.mill-dots .pick.is-active{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+/* lineage tree */
+.tree-wrap{padding-top:1.2rem}
+.tree-svg{width:100%;max-width:760px;height:auto;display:block;margin:0 auto}
+.tree-link{fill:none;stroke:var(--line);stroke-width:1.5}
+.tree-node{fill:var(--bg);stroke:var(--gold);stroke-width:1.8;cursor:pointer;transition:.2s}
+.tree-node--end{stroke-width:2.6}
+.tree-lbl{fill:var(--ink-2);font-family:var(--ui);font-size:14px;cursor:pointer}
+.pick.is-active .tree-node{fill:var(--gold)}
+.pick.is-active .tree-lbl{fill:var(--ink)}
+.pick:hover .tree-node{stroke-width:2.8}
+/* quran */
+.quran-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+@media(max-width:760px){.quran-grid{grid-template-columns:1fr;gap:1.4rem}}
+.quran-col .sub-h{margin-top:.2rem}
+.strata{display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.strata__layer{padding:.7em 1em;border:1px solid var(--line);border-radius:6px;background:var(--bg-2);color:var(--ink-2);font-family:var(--display);font-size:1.1rem;cursor:pointer;transition:.2s}
+.strata__layer:hover{border-color:var(--gold);color:var(--ink)}
+.strata__layer.is-active{background:linear-gradient(90deg,var(--gold-deep),var(--gold));color:var(--bg);border-color:var(--gold)}
+.debate-row .tab{font-size:.92rem;padding:.6em 1.3em}
+/* isnad */
+.isnad{display:grid;grid-template-columns:210px 1fr;gap:2rem;align-items:center}
+@media(max-width:680px){.isnad{grid-template-columns:1fr;gap:1.2rem}}
+.chain{display:flex;flex-direction:column;align-items:center}
+.chain .link{display:flex;align-items:center;gap:.7rem;background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:.55rem 1rem;width:100%;justify-content:center}
+.chain .link--end{border-color:var(--gold)}
+.chain .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+.chain .who{font-family:var(--display);font-size:1.05rem}
+.chain .rung{font-family:var(--ui);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);padding:.32rem 0}
+/* calligraphy */
+.hat-stage{display:flex;justify-content:center;align-items:center;min-height:150px;padding:1rem 0 .4rem}
+.hat-word{font-size:clamp(4rem,16vw,7rem);line-height:1;color:var(--gold);font-family:'Reem Kufi',serif}
+.muqla{display:grid;grid-template-columns:230px 1fr;gap:1.6rem;align-items:center;max-width:760px;margin:2.4rem auto 0}
+@media(max-width:640px){.muqla{grid-template-columns:1fr;text-align:center;gap:.8rem}}
+.muqla-svg{width:100%;max-width:230px;height:auto;margin:0 auto}
+.mq-alif{stroke:var(--gold);stroke-width:5;stroke-linecap:round}
+.mq-dot{fill:var(--lapis);fill-opacity:.5;stroke:var(--gold);stroke-width:1}
+.mq-circle{fill:none;stroke:var(--gold);stroke-width:1;opacity:.5}
+.muqla-txt h4{font-family:var(--display);font-weight:600;font-size:1.4rem;color:var(--gold);margin:0 0 .4rem}
+.muqla-txt p{color:var(--ink-2);margin:.4rem 0 0}
+.masters{font-family:var(--ui);font-size:.84rem}.masters b{color:var(--ink)}
+/* miniature */
+.miny{display:flex;flex-direction:column;align-items:center}
+.miny-frame{width:200px;height:auto;margin:.4rem auto 0}
+.mf-out{fill:none;stroke:var(--gold);stroke-width:2}
+.mf-in{fill:var(--lapis);fill-opacity:.06;stroke:var(--gold);stroke-width:1}
+.mf-corner{fill:none;stroke:var(--gold);stroke-width:1.2}
+.mf-dot{fill:var(--gold)}
+.mf-vine{fill:none;stroke:var(--gold);stroke-width:1.2;opacity:.7}
+/* binding interactive */
+.bind-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:center}
+@media(max-width:760px){.bind-layout{grid-template-columns:1fr;gap:1.2rem}}
+.bind-figure{display:flex;justify-content:center}
+.bind-svg{max-width:330px}
+[data-hot]{transition:opacity .25s ease}
+.bind-figure [data-hot]:not(.is-hot){opacity:.3}
+.bind-legend{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.bind-legend .pick{font-family:var(--ui);font-size:.82rem;color:var(--ink-2);background:var(--bg-2);border:1px solid var(--line);border-radius:999px;padding:.5em 1.05em;cursor:pointer;transition:.2s}
+.bind-legend .pick:hover{border-color:var(--gold);color:var(--ink)}
+.bind-legend .pick.is-active{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.bind-detail{min-height:5em;margin-top:1.2rem}
+/* rail tweak for many items */
+.rail{max-height:88vh;overflow-y:auto;gap:.05rem;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail__item{padding:.2rem .15rem}
+@media(prefers-reduced-motion:reduce){.mill-scene,[data-hot]{transition:none}}
+
+
+/* --- polish: make interactive areas richer --- */
+.pg-detail{transition:opacity .28s ease}
+.plate{position:relative}
+.plate::before,.plate::after{content:"";position:absolute;width:15px;height:15px;border:1px solid var(--gold);opacity:.45;pointer-events:none}
+.plate::before{top:9px;left:9px;border-right:0;border-bottom:0}
+.plate::after{bottom:9px;right:9px;border-left:0;border-top:0}
+.tab{transition:.22s}
+.tab:hover{transform:translateY(-1px)}
+.tab.is-active{box-shadow:0 7px 20px -9px var(--gold-glow)}
+.strata__layer:hover{transform:translateX(3px)}
+.typecard,.bigstat,.price,.step,.role{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.typecard:hover,.price:hover,.step:hover{transform:translateY(-2px)}
+.bind-legend .pick:hover,.mill-dots .pick:hover{transform:translateY(-1px)}
+.tree-svg,.alpha-board,.muqla-svg,.miny-frame,.bind-svg,.mill-svg{filter:drop-shadow(0 10px 26px rgba(0,0,0,.22))}
+.pg-detail h4{position:relative;display:inline-block;padding-bottom:.15rem}
+.pg-detail h4::after{content:"";position:absolute;left:50%;bottom:0;width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:translateX(-50%)}
+/* --- alphabet evolution (forked tree) --- */
+.alpha-board{padding:1.4rem 0 .3rem}
+.alpha-scroll{overflow-x:auto;scrollbar-width:none}.alpha-scroll::-webkit-scrollbar{display:none}
+.alpha-tree{display:grid;grid-template-columns:auto 42px auto 30px auto;align-items:center;justify-content:center;gap:1.5rem .45rem;min-width:340px;width:max-content;margin:0 auto}
+.at-root{align-self:center;display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.at-fork{align-self:stretch;width:42px;height:auto}
+.at-line{fill:none;stroke:var(--gold);stroke-width:1.4;opacity:.6;vector-effect:non-scaling-stroke}
+.at-dot{fill:var(--gold)}
+.at-cell{align-self:center;display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.at-arrow{align-self:center;color:var(--gold);opacity:.5;font-size:1.2rem;text-align:center}
+.at-lab{font-family:var(--ui);font-size:.74rem;letter-spacing:.04em;color:var(--ink-2)}
+.at-sub{font-family:var(--ui);font-size:.6rem;color:var(--ink-3)}
+.alpha-glyph{font-size:clamp(2.4rem,8vw,4rem);line-height:1.1;color:var(--gold);min-height:1.1em;transition:opacity .25s ease}
+.alpha-ph{font-family:'Noto Sans Phoenician',serif}
+.alpha-ar{font-family:'Noto Sans Imperial Aramaic',serif}
+.alpha-arab{font-family:'Amiri',serif;font-weight:700}
+.alpha-grk{font-family:'Cormorant Garamond',serif;font-weight:600}
+.alpha-lat{font-family:'Cormorant Garamond',serif;font-weight:600}
+.alpha-cap{text-align:center;font-family:var(--ui);font-size:.72rem;color:var(--ink-3);margin:1rem auto 0;max-width:42ch}
+.alpha-tabs{margin-top:1.6rem}
+@media(prefers-reduced-motion:reduce){
+ .tab:hover,.strata__layer:hover,.typecard:hover,.price:hover,.step:hover,.bind-legend .pick:hover,.mill-dots .pick:hover{transform:none}
+}
+
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Başa dön"><span class="brand__mark">✦</span><span class="brand__txt">İslam Dünyasında Kitabın Tarihi</span></a>
+  <nav class="topbar__actions" aria-label="Araçlar">
+    <button id="modernToggle" class="btn" aria-pressed="true"><span class="btn__dot" aria-hidden="true"></span><span class="btn__txt">Modern notlar açık</span></button>
+    <button id="themeToggle" class="btn" aria-pressed="false"><span class="btn__txt">Parşömen</span></button>
+    <button id="menuToggle" class="btn" aria-expanded="false" aria-controls="menu">İçindekiler</button>
+  </nav>
+</header>
+<div id="menu" class="menu" aria-label="Bölümler">
+<a class="menu__item" data-target="giris" href="#giris"><span class="menu__mark">✦</span><span>Giriş</span></a>
+<a class="menu__item" data-target="kilometre" href="#kilometre"><span class="menu__mark">✦</span><span>Kilometre Taşları</span></a>
+<a class="menu__item" data-target="bolum-1" href="#bolum-1"><span class="menu__mark">I</span><span>İslam Öncesi Yazı</span></a>
+<a class="menu__item" data-target="yazi" href="#yazi"><span class="menu__mark">◆</span><span>Harflerin Evrimi</span></a>
+<a class="menu__item" data-target="bolum-2" href="#bolum-2"><span class="menu__mark">II</span><span>Kur’an ve Edebiyat</span></a>
+<a class="menu__item" data-target="kuran" href="#kuran"><span class="menu__mark">◆</span><span>Gökten Yere</span></a>
+<a class="menu__item" data-target="bolum-3" href="#bolum-3"><span class="menu__mark">III</span><span>Telif ve Nakil</span></a>
+<a class="menu__item" data-target="isnad" href="#isnad"><span class="menu__mark">◆</span><span>İsnad Zinciri</span></a>
+<a class="menu__item" data-target="bolum-4" href="#bolum-4"><span class="menu__mark">IV</span><span>Varraklar</span></a>
+<a class="menu__item" data-target="istatistik" href="#istatistik"><span class="menu__mark">◆</span><span>İstatistikler</span></a>
+<a class="menu__item" data-target="bolum-5" href="#bolum-5"><span class="menu__mark">V</span><span>Yazı Malzemeleri</span></a>
+<a class="menu__item" data-target="kagit" href="#kagit"><span class="menu__mark">◆</span><span>Kağıdın Serüveni</span></a>
+<a class="menu__item" data-target="bolum-6" href="#bolum-6"><span class="menu__mark">VI</span><span>Yazı ve Hattatlar</span></a>
+<a class="menu__item" data-target="hat" href="#hat"><span class="menu__mark">◆</span><span>Dört Kalem</span></a>
+<a class="menu__item" data-target="bolum-7" href="#bolum-7"><span class="menu__mark">VII</span><span>Kitap Resimleme</span></a>
+<a class="menu__item" data-target="minyatur" href="#minyatur"><span class="menu__mark">◆</span><span>Minyatür Okulları</span></a>
+<a class="menu__item" data-target="bolum-8" href="#bolum-8"><span class="menu__mark">VIII</span><span>Ciltçilik</span></a>
+<a class="menu__item" data-target="ciltcilik" href="#ciltcilik"><span class="menu__mark">◆</span><span>Ciltçilik</span></a>
+<a class="menu__item" data-target="bolum-9" href="#bolum-9"><span class="menu__mark">IX</span><span>Kütüphaneler</span></a>
+<a class="menu__item" data-target="kutuphaneler" href="#kutuphaneler"><span class="menu__mark">◆</span><span>Kütüphaneler</span></a>
+<a class="menu__item" data-target="bolum-10" href="#bolum-10"><span class="menu__mark">X</span><span>Matbu Kitaplar</span></a>
+<a class="menu__item" data-target="matbaa" href="#matbaa"><span class="menu__mark">◆</span><span>Matbaaya Giden Yol</span></a>
+<a class="menu__item" data-target="modern" href="#modern"><span class="menu__mark">✦</span><span>Bugün</span></a>
+<a class="menu__item" data-target="yolculuk" href="#yolculuk"><span class="menu__mark">✦</span><span>Sözden Sese</span></a>
+</div>
+
+<nav class="rail" aria-label="Bölüm göstergesi">
+<a class="rail__item" data-target="giris" href="#giris"><span class="rail__mark rail__mark--glyph">✦</span><span class="rail__name">Giriş</span></a>
+<a class="rail__item" data-target="kilometre" href="#kilometre"><span class="rail__mark rail__mark--glyph">✦</span><span class="rail__name">Kilometre Taşları</span></a>
+<a class="rail__item" data-target="bolum-1" href="#bolum-1"><span class="rail__mark">I</span><span class="rail__name">İslam Öncesi Yazı</span></a>
+<a class="rail__item" data-target="yazi" href="#yazi"><span class="rail__mark rail__mark--glyph">◆</span><span class="rail__name">Harflerin Evrimi</span></a>
+<a class="rail__item" data-target="bolum-2" href="#bolum-2"><span class="rail__mark">II</span><span class="rail__name">Kur’an ve Edebiyat</span></a>
+<a class="rail__item" data-target="kuran" href="#kuran"><span class="rail__mark rail__mark--glyph">◆</span><span class="rail__name">Gökten Yere</span></a>
+<a class="rail__item" data-target="bolum-3" href="#bolum-3"><span class="rail__mark">III</span><span class="rail__name">Telif ve Nakil</span></a>
+<a class="rail__item" data-target="isnad" href="#isnad"><span class="rail__mark rail__mark--glyph">◆</span><span class="rail__name">İsnad Zinciri</span></a>
+<a class="rail__item" data-target="bolum-4" href="#bolum-4"><span class="rail__mark">IV</span><span class="rail__name">Varraklar</span></a>
+<a class="rail__item" data-target="istatistik" href="#istatistik"><span class="rail__mark rail__mark--glyph">◆</span><span class="rail__name">İstatistikler</span></a>
+<a class="rail__item" data-target="bolum-5" href="#bolum-5"><span class="rail__mark">V</span><span class="rail__name">Yazı Malzemeleri</span></a>
+<a class="rail__item" data-target="kagit" href="#kagit"><span class="rail__mark rail__mark--glyph">◆</span><span class="rail__name">Kağıdın Serüveni</span></a>
+<a class="rail__item" data-target="bolum-6" href="#bolum-6"><span class="rail__mark">VI</span><span class="rail__name">Yazı ve Hattatlar</span></a>
+<a class="rail__item" data-target="hat" href="#hat"><span class="rail__mark rail__mark--glyph">◆</span><span class="rail__name">Dört Kalem</span></a>
+<a class="rail__item" data-target="bolum-7" href="#bolum-7"><span class="rail__mark">VII</span><span class="rail__name">Kitap Resimleme</span></a>
+<a class="rail__item" data-target="minyatur" href="#minyatur"><span class="rail__mark rail__mark--glyph">◆</span><span class="rail__name">Minyatür Okulları</span></a>
+<a class="rail__item" data-target="bolum-8" href="#bolum-8"><span class="rail__mark">VIII</span><span class="rail__name">Ciltçilik</span></a>
+<a class="rail__item" data-target="ciltcilik" href="#ciltcilik"><span class="rail__mark rail__mark--glyph">◆</span><span class="rail__name">Ciltçilik</span></a>
+<a class="rail__item" data-target="bolum-9" href="#bolum-9"><span class="rail__mark">IX</span><span class="rail__name">Kütüphaneler</span></a>
+<a class="rail__item" data-target="kutuphaneler" href="#kutuphaneler"><span class="rail__mark rail__mark--glyph">◆</span><span class="rail__name">Kütüphaneler</span></a>
+<a class="rail__item" data-target="bolum-10" href="#bolum-10"><span class="rail__mark">X</span><span class="rail__name">Matbu Kitaplar</span></a>
+<a class="rail__item" data-target="matbaa" href="#matbaa"><span class="rail__mark rail__mark--glyph">◆</span><span class="rail__name">Matbaaya Giden Yol</span></a>
+<a class="rail__item" data-target="modern" href="#modern"><span class="rail__mark rail__mark--glyph">✦</span><span class="rail__name">Bugün</span></a>
+<a class="rail__item" data-target="yolculuk" href="#yolculuk"><span class="rail__mark rail__mark--glyph">✦</span><span class="rail__name">Sözden Sese</span></a>
+</nav>
+
+<a id="top"></a>
+<section class="hero">
+  <svg class="hero__rosette" viewBox="0 0 400 400" aria-hidden="true" fill="none">
+    <g class="rosette__spin" stroke="var(--gold)" stroke-width="1">
+      <circle cx="200" cy="200" r="188"/>
+      <circle cx="200" cy="200" r="176"/>
+      <g stroke-width="1.4">
+        <path d="M200 12V30"/><path d="M200 370V388"/><path d="M12 200H30"/><path d="M370 200H388"/>
+        <path d="M67 67l13 13"/><path d="M320 320l13 13"/><path d="M333 67l-13 13"/><path d="M80 320l-13 13"/>
+        <path d="M133 20l7 17"/><path d="M260 363l7 17"/><path d="M20 267l17 7"/><path d="M363 133l17 7"/>
+        <path d="M267 20l-7 17"/><path d="M140 363l-7 17"/><path d="M20 133l17-7"/><path d="M363 267l17-7"/>
+      </g>
+    </g>
+    <g stroke="var(--gold)" stroke-width="1.2">
+      <polygon points="200,52 348,200 200,348 52,200" fill="var(--lapis)" fill-opacity="0.10"/>
+      <polygon points="305,95 305,305 95,305 95,95" fill="var(--gold)" fill-opacity="0.05"/>
+      <polygon points="200,108 292,200 200,292 108,200" fill="none"/>
+      <polygon points="265,135 265,265 135,265 135,135" fill="none"/>
+      <circle cx="200" cy="200" r="40" fill="var(--lapis)" fill-opacity="0.12"/>
+      <polygon points="200,168 232,200 200,232 168,200"/>
+      <circle cx="200" cy="200" r="7" fill="var(--gold)"/>
+    </g>
+  </svg>
+  <div class="hero__inner">
+    <p class="hero__eyebrow">İnteraktif Okuma · Sesli Dinlemeye Uygun</p>
+    <h1 class="hero__title">İslam Dünyasında<span class="gold">Kitabın Tarihi</span></h1>
+    <div class="hero__rule"></div>
+    <p class="hero__author">Johannes Pedersen · 1883–1977</p>
+    <p class="hero__sub">“Den Arabiske Bog”, 1946 — sözden yazıya, parşömenden matbaaya bir medeniyetin kitap sevgisi; modern notlarla genişletilmiş özet.</p>
+    <div class="hero__chips">
+      <span class="chip">10 Bölüm + Giriş + Sonsöz</span>
+      <span class="chip">≈ 12.000 kelime</span>
+      <span class="chip">Modern güncellemelerle</span>
+    </div>
+  </div>
+  <div class="scrollcue" aria-hidden="true">
+    <span>Kaydırın</span>
+    <svg viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="14" height="22" rx="7"/><path d="M8 6v4"/></svg>
+  </div>
+</section>
+
+<main>
+<section id="giris" class="chapter is-intro">
+<header class="chapter__head reveal">
+<div class="chapter__marker chapter__marker--glyph">✦</div>
+<p class="chapter__eyebrow">Giriş</p>
+<h2 class="chapter__title">Başlarken</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">E</span>linizdeki bu metin, Danimarkalı şarkiyatçı Johannes Pedersen'in "İslam Dünyasında Kitabın Tarihi" adlı klasik eserinin sesli dinlemeye uygun, ayrıntılı bir özetidir. Bunu dinlerken iki şeyi aklınızda tutmanızı isterim. Birincisi, bu kitabın çok eski olduğunu. Pedersen eseri aslen Danca olarak, "Arap Kitabı" başlığıyla 1946 yılında yayımladı; yani bu satırların ardındaki araştırma bugün yaklaşık seksen yıllıktır. İkincisi, eserin yazıldığı günden bu yana çok şeyin değiştiğini. Karbon testleriyle tarihlenen en eski Kur'an yaprakları, çöl kumlarından ve cami çatılarından çıkarılan yeni yazmalar, milyonlarca el yazmasının dijital ortama aktarılması, hatta şu anda bu metni size okuyan yapay sesin kendisi; bunların hiçbiri Pedersen'in dünyasında yoktu. Bu yüzden özetin uygun yerlerine modern notlar ekledim. Pedersen'in anlattıklarını dinlerken, "şimdi araya modern bir not ekleyelim" dediğimde, o kısmın kitaptan değil, günümüzün bilgisinden geldiğini bileceksiniz. Sonra yeniden Pedersen'e döneceğiz.</p>
+<p class="reveal">Pedersen kimdi? 1883'te Danimarka'da doğmuş, Kopenhag Üniversitesi'nde teoloji ve Sami filolojisi okumuş, İbranice, Aramice ve Arapça öğrenmiş bir alimdi. Hollanda'da Snouck Hurgronje'nin, Budapeşte'de Ignaz Goldziher'in yanında, yani çağın en büyük üstatlarının dizinin dibinde İslam araştırmaları eğitimi aldı. 1914'te Kur'an'ı Dancaya çevirdi. Onun kuşağında, İslam üzerine çalışacak bir araştırmacının önce Sami dillerinde sağlam bir temel edinmesi standart bir uygulamaydı. Aslına bakılırsa Pedersen'in başlıca uzmanlığı İbranice ve Eski Ahit üzerineydi; en büyük eseri, İsrail'in hayatı ve kültürü üzerine yazdığı iki ciltlik çalışmaydı. Ama işte bu geniş ufuk, karmaşık bir kültürü tek bir bütün olarak görebilme ve dinî ile sosyal etkenlerin ince etkileşimini çözebilme yeteneği sayesinde Pedersen, Ortaçağ İslam dünyasında bir kitabın doğuşundan, yani bir fikrin bir alimin zihninde belirmesinden, o kitabın bir kitapseverin eline geçmesine kadar uzanan bütün yolculuğu tek bir bütün olarak gören ilk Avrupalı bilim adamı oldu. Kitabın İngilizce çevirisini hazırlayan ve sayfa altlarına kendi notlarını ekleyen Robert Hillenbrand'ın deyişiyle bu eser, yazıldığı devrin çok ilerisindeydi; üstelik üçüncü ve dördüncü bölümlerde incelenen temel meseleler hakkında, kitabın yayımından bu yana belirgin bir ilerleme kaydedilememiştir.</p>
+<p class="reveal">Bu eseri bu kadar değerli kılan şeylerden biri de şudur: konuyla ilgili esaslı ve müstakil bir Ortaçağ kaynağı bulunmadığından, Pedersen bütün bilgiyi biyografilerden, edebiyat tarihlerinden, hadis kitaplarından, Kur'an'dan, tarih kroniklerinden, şiirlerden ve coğrafya eserlerinden tek tek çıkarmak zorunda kaldı. Bu yüzden kitap, anekdot zenginliğiyle ve sunduğu somut delillerle başka hiçbir ikincil kaynakta bulunmayan bir doku taşır. İşte bu özeti genişletirken, o anekdotların ve canlı ayrıntıların mümkün olduğunca çoğunu size aktarmaya çalıştım. Şimdi kitabın bölümlerini sırayla dolaşalım.</p>
+</div></section>
+
+<section id="kilometre" class="feature">
+  <div class="feature__head reveal">
+    <p class="feature__eyebrow">Bir Bakışta</p>
+    <h2 class="feature__title">Kilometre Taşları</h2>
+    <p class="feature__lede">Müsned kitabelerden karbon testlerine — iki bin yıllık bir yolculuk.</p>
+  </div>
+  <div class="tl-wrap reveal">
+    <div class="tl-track" role="list">
+<button class="tl-item" data-year="M.Ö. 1. binyıl" data-desc="Taşa kazınan müsned (Himyer) kitabeleri: Arabistan'da yazının en erken izleri, henüz İslam'dan çok önce."><span class="tl-dot"></span><span class="tl-year">M.Ö. 1. binyıl</span><span class="tl-label">Güney Arabistan</span></button>
+<button class="tl-item" data-year="328" data-desc="İmruülkays'ın mezar taşı — bilinen en eski Arapça yazıt, güçlü bir bedevi reisinden bize kalır."><span class="tl-dot"></span><span class="tl-year">328</span><span class="tl-label">İlk Arapça kitabe</span></button>
+<button class="tl-item" data-year="622" data-desc="İslam takviminin başlangıcı; Mekke'den Medine'ye göç. Yeni bir medeniyetin ve onun kitabının doğuşu."><span class="tl-dot"></span><span class="tl-year">622</span><span class="tl-label">Hicret</span></button>
+<button class="tl-item" data-year="≈ 650" data-desc="Hz. Osman döneminde bir komisyon metni nihai şekline kavuşturur; şifahi ve yazılı nakil bundan sonra hep yan yana yürür."><span class="tl-dot"></span><span class="tl-year">≈ 650</span><span class="tl-label">Kur'an'ın cem'i</span></button>
+<button class="tl-item" data-year="751" data-desc="Semerkand yakınında esir alınan Çinli ustalar kâğıt sanatını İslam dünyasına taşır — bütün kitap tarihini değiştiren an."><span class="tl-dot"></span><span class="tl-year">751</span><span class="tl-label">Talas ve kâğıt</span></button>
+<button class="tl-item" data-year="9. yüzyıl" data-desc="Bağdat'ta tercüme hareketi; Yunan felsefesi ve bilimi Arapçaya akar, kütüphaneler dolup taşar."><span class="tl-dot"></span><span class="tl-year">9. yüzyıl</span><span class="tl-label">Beytü'l-Hikme</span></button>
+<button class="tl-item" data-year="940" data-desc="Üç büyük hattatın ilki ölür. Kufî yazıyı bugünkü yuvarlak yazıya o dönüştürdü; sonra kesilen eline kalemini bağlayıp yazdı."><span class="tl-dot"></span><span class="tl-year">940</span><span class="tl-label">İbn Mukle</span></button>
+<button class="tl-item" data-year="1258" data-desc="Moğollar şehri alır; sayısız kütüphane yok olur. Son büyük hattat Yâkut el-Musta'sımi bu yıkımdan sağ çıkar."><span class="tl-dot"></span><span class="tl-year">1258</span><span class="tl-label">Bağdat'ın düşüşü</span></button>
+<button class="tl-item" data-year="1485" data-desc="II. Bayezid matbu malzeme taşımayı yasaklar; yasak yaklaşık iki asır sürer. İslam dünyası matbaaya geç ve gönülsüz girer."><span class="tl-dot"></span><span class="tl-year">1485</span><span class="tl-label">Matbaa yasağı</span></button>
+<button class="tl-item" data-year="1728" data-desc="Müteferrika ile Said Efendi ilk Türk matbaasını kurar; basılan ilk eser klasik bir Arapça sözlüktür."><span class="tl-dot"></span><span class="tl-year">1728</span><span class="tl-label">İlk matbaa</span></button>
+<button class="tl-item" data-year="1946" data-desc="'Den Arabiske Bog' yayımlanır — bu sitenin temel aldığı, çağının çok ilerisindeki eser."><span class="tl-dot"></span><span class="tl-year">1946</span><span class="tl-label">Pedersen</span></button>
+<button class="tl-item" data-year="1972" data-desc="Bir cami çatısında binlerce yaprak bulunur; aralarında, standart metinden farklılıklar taşıyan palimpsest bir Kur'an."><span class="tl-dot"></span><span class="tl-year">1972</span><span class="tl-label">San'a yazmaları</span></button>
+<button class="tl-item" data-year="2015" data-desc="Karbon testi parşömeni 568–645'e tarihler: Peygamber dönemine yakın, Pedersen'in hayal edemeyeceği bir bulgu."><span class="tl-dot"></span><span class="tl-year">2015</span><span class="tl-label">Birmingham Kur'an'ı</span></button>
+    </div>
+    <p class="tl-hint">← yatay kaydırın · bir döneme dokunun →</p>
+    <div class="tl-detail" aria-live="polite">
+      <span class="tl-detail__year"></span>
+      <p class="tl-detail__text"></p>
+    </div>
+  </div>
+</section>
+
+<section id="bolum-1" class="chapter">
+<header class="chapter__head reveal">
+<div class="chapter__marker"><span class="chapter__numeral">I</span></div>
+<p class="chapter__eyebrow">Birinci Bölüm</p>
+<h2 class="chapter__title">İslam'dan Önce Arabistan'da Yazı ve Kitap</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">P</span>edersen'in çıkış noktası çarpıcı bir tespittir: Arapça kitaplar varlığını İslam'a borçludur. Onlara karakterini veren İslam'dır. Ama bu, İslam'dan önce Arabistan'da yazının hiç bilinmediği anlamına gelmez.</p>
+<p class="reveal">Arabistan'ın güneyinde, bugün Yemen dediğimiz bölgede, milattan önce birinci binyıla kadar uzanan, taşlara kazınmış kitabeler vardı. Bu büyük, simetrik harflere Arap geleneğinde "müsned", yani yaslanmış denirdi; bugün genellikle Himyer yazısı olarak bilinir. Bu kitabelerin dili, ileride klasik Arapça olacak kuzey dilinden oldukça farklı bir lehçeydi. Çoğu taşlara kazınmış ithaflar ve binalar üzerine düşülmüş kayıtlardı, ama içlerinde kurallar, vesikalar ve dinî duygular ifade eden yazılar da vardı. Güney Arabistan zengin bir ticaret kültürünün merkeziydi; hem Hindistan'la hem Akdeniz'le alışveriş yapıyordu. İlginçtir, bu yazı bölge sınırlarını da aştı; özellikle Habeşistan'da, yani Etiyopya'da çok belirgindi, çünkü oranın yönetici kesimi Güney Arabistan'dan göç etmişti. Bu Güney Arap alfabesi, harekeleri de göstermesi gibi önemli bir gelişmeyle, Habeşistan'da hâlâ kullanılmaktadır.</p>
+<p class="reveal">Ne var ki İslam devrinin kitaplarına temel olan yazı, bu güney yazısı değildi. Asıl belirleyici olan yazı, kuzeyden, Aramiceden geldi. Aramice, çağımızın öncesinde ve sonrasında Yakın Doğu'nun neredeyse tamamında konuşulan, hem evrensel bir halk lehçesi hem de milletlerarası bir ikinci dildi. Bu dilin iki özgün kolu vardı: biri Palmira, yani Tedmür vahasındaki kitabelerde, diğeri Nabati kitabelerinde görülürdü. Nabatiler bu bağlamda özellikle önemlidir, çünkü onlar Aramice yazan ama anadili Arapça olan bir halktı; Arapça özellikle isimlerde kendini belli ederdi. Nabatiler, milattan önce yüz yılı dolaylarından milattan sonra üçüncü yüzyıla kadar, Arabistan'ın batısındaki kervan yollarının kuzey kesimini kontrol altında tutmuşlardı; bu yollar Medain-i Salih'ten Petra'ya, oradan Şam'a uzanıyordu.</p>
+<p class="reveal">Araplar zamanla aynı alfabeyle kendi dillerini yazmaya başladılar. Bilinen en eski gerçek Arapça kitabe, 328 yılına ait, Arap kralı İmruülkays'ın Şam'ın güneydoğusundaki en-Nemare'de bulunan mezar taşıdır. Bu taş, müteveffanın bütün Arapların hükümdarı olduğunu ilan eder ve ona boyun eğmiş kabileleri tek tek sayar. Yani ilk Arapça yazılı belge, Doğu'nun ve Batı'nın imparatorluklarıyla ilişki kurmuş güçlü bir bedevi reisinden bize ulaşmıştır. Ardından, İslam'dan hemen önceki dönemden, Suriye'de bulunan üç kitabe gelir: Zebed'de 512, Harran'da 568 ve Ümmü'l-Cemal'de altıncı yüzyıla ait kitabeler. Bunlar artık daha yuvarlak şekilleriyle, son harfi ayırt edici biçimde yazma eğilimiyle Nabati yazıdan ayrılır. Bu yazı kuzeye doğru yayılarak Arapça konuşulan bölgenin en uzak sınırına varmış, aynı zamanda güneye doğru genişleyerek, İslam'la birlikte tarihsel önem kazanacak olan Mekke'ye kadar ulaşmıştır.</p>
+<p class="reveal">Peki kitap nerede? İslam öncesi Araplar yazıyı tanısalar da, asıl hazineleri yazılı değildi. Onların kabilelerinin kahramanlıklarını anlatan sayısız hikâyeleri ve son derece gelişmiş, vezinli bir şiir sanatları vardı. Ama bunların hepsi şifahen, yani ağızdan ağıza aktarılıyordu. Her kabilenin kendi ravileri ve hatipleri vardı. Bir ravi, dilin taşıyabileceği her mana nüansını ifade edebilmek ve başkalarına miras bırakabileceği geniş bir bilgi birikimine sahip olmak zorundaydı. Bir şair şiirini ezberler, sonra onu bütün şiirleri ezbere bilen müstakil bir raviye emanet ederdi. Böyle bir ravi, adeta büyük şiir koleksiyonlarının canlı bir edisyonuydu; onun bile şiirlerin yeni edisyonlarını temsil eden talebeleri olurdu. Bu yöntem şiirlerin birkaç nesil yaşamasını sağlardı; nitekim günümüze ulaşan en eski Arap şiirleri İslam'dan ancak bir yüzyıl öncesine kadar gidebilmektedir.</p>
+<p class="reveal">İlginç olan şu ki, bu şairler şiirlerinde yazıdan söz ederler. Sevgilinin terk ettiği ıssız konak yerinin izlerini, bir kitabın beyaz sayfasında uzayıp giden harf şekillerine benzetirler. İmruülkays bir şiirine şöyle başlar: "Gözüme öylesine ızdırap veren bu kamp izleri kimden kalma? Bir hurma ağacı kabuğuna yazılmış Yemen işi yazıya benzeyen bu izler kimin eseri?" Bir başka şiirinde aynı izleri "rahiplerin mushaflarındaki yazıya" benzetir. Hz. Peygamber'in davetine yetişmiş yaşlı şair Lebid ise taş tabletlere yazılmış solgun yazılardan ve "sayfaları kamış kalemlerle yeni yazılmış kitaplar"dan bahseder; hatta mühürlü ve açık mektupları, ikinci kez kullanılmış parşömenleri tasavvur edebilir. Bir başka şair, izleri "Teyma'da eliyle İbranice yazan bir Yahudi alimin alelacele çizdiği çizgilere" benzetir. Demek ki yazı, onlar için biraz yabancı, biraz da Yahudi ve Hristiyanlara ait bir şeydi.</p>
+<p class="reveal">Pedersen, kuzeyden gelen bu iki dinin yazıya katkısını uzun uzun anlatır. Altıncı yüzyılda Şam'ın doğusunda, sadece tek bir bölgede, Monofizit papazlar için tam yüz otuz yedi manastır vardı. Yemen'in kuzeyindeki Necran'da Hristiyan bir topluluk yaşıyordu; 523'te Yahudi kral Zü Nüvas'ın bu topluluğa giriştiği korkunç zulüm, Süryanice kayıtlarda tasvir edilmiştir. Sasani sarayında Hristiyan şair Adi b. Zeyd'in Arapça mektupları kaleme almakla görevlendirildiğini bildiren bir habere inanırsak, Arapçanın Irak'ta daha altıncı yüzyıl başlarından itibaren idari yazışmada kullanıldığı çıkarılabilir. İbnü'n-Nedim, Halife Me'mun'un kütüphanesinde, Hz. Peygamber'in dedesi Abdülmuttalib'in deri üzerine yazdırdığı bir borç senedinin bulunduğunu anlatır; San'alı bir Himyeri'nin ona bin gümüş dirhem borcu olduğunu belirten bir belge. Bu hikâyenin sıhhati şüpheli olabilir, ama Mekke bölgesinde çeşitli anlaşmaların yazıya döküldüğüne, bir şiir de işaret eder. Şair Haris b. Hillize, iki kabile arasında Hire kralının arabuluculuğuyla varılan ve parşömene yazılan bir anlaşmaya hayıflanarak şöyle der: "Artık ölçüsüz hevesler, parşömenlerde yazılı olanı asla ihlal edemez!"</p>
+</div></section>
+<section id="yazi" class="feature">
+  <div class="feature__head reveal"><p class="feature__eyebrow">Birinci Bölümden</p>
+  <h2 class="feature__title">Harflerin Evrimi</h2>
+  <p class="feature__lede">Arap harfleri de Latin harfleri de aynı Fenike kökünden doğdu. Bir harfe dokunun; öküz başından çatallanıp hem Arap elif’ine hem Latin A’sına uzanan yolculuğunu gerçek tarihî biçimlerle izleyin.</p></div>
+  <div class="plate reveal alpha" data-pickgroup data-hover>
+    <div class="alpha-board"><div class="alpha-scroll"><div class="alpha-tree">
+      <div class="at-root" style="grid-row:1/span 2;grid-column:1"><span class="alpha-glyph alpha-ph" data-cell="ph">𐤀</span><span class="at-lab">Fenike</span><span class="at-sub">ortak ata</span></div>
+      <svg class="at-fork" style="grid-row:1/span 2;grid-column:2" viewBox="0 0 42 200" preserveAspectRatio="none" aria-hidden="true"><path class="at-line" d="M3 100 C 24 100 20 52 42 52"/><path class="at-line" d="M3 100 C 24 100 20 148 42 148"/><circle class="at-dot" cx="4" cy="100" r="3.5"/></svg>
+      <div class="at-cell" style="grid-row:1;grid-column:3"><span class="alpha-glyph alpha-ar" data-cell="ar">𐡀</span><span class="at-lab">Aramî</span></div>
+      <span class="at-arrow" style="grid-row:1;grid-column:4">→</span>
+      <div class="at-cell" style="grid-row:1;grid-column:5"><span class="alpha-glyph alpha-arab" data-cell="arab">ا</span><span class="at-lab">Arapça</span></div>
+      <div class="at-cell" style="grid-row:2;grid-column:3"><span class="alpha-glyph alpha-grk" data-cell="grk">Α</span><span class="at-lab">Yunan</span></div>
+      <span class="at-arrow" style="grid-row:2;grid-column:4">→</span>
+      <div class="at-cell" style="grid-row:2;grid-column:5"><span class="alpha-glyph alpha-lat" data-cell="lat">A</span><span class="at-lab">Roma · Latin</span></div>
+    </div></div>
+    <p class="alpha-cap">Üst kol doğuya (Aramî → Arap), alt kol batıya (Yunan → Latin) gider — hepsi tek bir Fenike harfinden doğar.</p></div>
+    <div class="tab-row alpha-tabs">
+      <button class="pick tab" data-ph="𐤀" data-ar="𐡀" data-arab="ا" data-grk="Α" data-lat="A" data-title="Elif · A ← Aleph" data-body="‘Aleph’ öküz demekti; harf bir öküz başını simgeliyordu. Doğuda sadeleşip elif’e, batıda Yunan alfa (Α) ve Latin A’ya dönüştü — hepsi aynı öküz başının torunu.">Elif · A</button>
+      <button class="pick tab" data-ph="𐤁" data-ar="𐡁" data-arab="ب" data-grk="Β" data-lat="B" data-title="Ba · B ← Bet" data-body="‘Bet’ ev demekti; şekil bir evin planını andırıyordu. Doğuda ba, batıda Yunan beta (Β) ve Latin B oldu. ‘Alfa-beta’ derken aslında ‘öküz-ev’ diyoruz.">Ba · B</button>
+      <button class="pick tab" data-ph="𐤌" data-ar="𐡌" data-arab="م" data-grk="Μ" data-lat="M" data-title="Mim · M ← Mem" data-body="‘Mem’ su demekti; zikzaklı şekil dalgaları resmediyordu. Doğuda mim, batıda Yunan mü (Μ) ve Latin M’ye dönüştü — M’nin zikzağı hâlâ o dalgaların izidir.">Mim · M</button>
+      <button class="pick tab" data-ph="𐤏" data-ar="𐡏" data-arab="ع" data-grk="Ο" data-lat="O" data-title="Ayn · O ← Ayin" data-body="‘Ayin’ göz, yani bir daireydi. Doğuda ayın oldu; batıda ise sesli harfe dönüşüp Yunan omikron (Ο) ve Latin O’yu — o yuvarlak gözü — verdi.">Ayn · O</button>
+      <button class="pick tab" data-ph="𐤓" data-ar="𐡓" data-arab="ر" data-grk="Ρ" data-lat="R" data-title="Ra · R ← Resh" data-body="‘Resh’ baş demekti; bir insan başının profilini gösteriyordu. Doğuda ra, batıda Yunan ro (Ρ) ve Latin R oldu.">Ra · R</button>
+      <button class="pick tab" data-ph="𐤋" data-ar="𐡋" data-arab="ل" data-grk="Λ" data-lat="L" data-title="Lam · L ← Lamed" data-body="‘Lamed’ üvendire — çoban değneği — demekti; uçtaki kıvrım değneğin kancasıydı. Doğuda lam, batıda Yunan lambda (Λ) ve Latin L’ye dönüştü.">Lam · L</button>
+    </div>
+    <div class="alpha-detail pg-detail" data-detail><h4 data-slot="title"></h4><p data-slot="body"></p></div>
+  </div>
+  <div class="notebox reveal"><span class="notebox__tag">Tek bir aile</span><p>Fenike, Aramî, İbranî, Yunan, Latin ve Arap alfabeleri aynı kökten doğdu. Şu an okuduğunuz Latin harfleri de, Arap harfleri de, üç bin yıl önce öküzü ve evi resmeden o ilk işaretlerin uzak torunlarıdır. <em>(Not: Fenike ve Aramî harfleri, dosyayı açtığınızda Noto fontlarıyla görünür.)</em></p></div>
+</section>
+<section id="bolum-2" class="chapter">
+<header class="chapter__head reveal">
+<div class="chapter__marker"><span class="chapter__numeral">II</span></div>
+<p class="chapter__eyebrow">İkinci Bölüm</p>
+<h2 class="chapter__title">Kur'an ve Arap Edebiyatının Doğuşu</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">B</span>urası kitabın en derin bölümlerinden biridir. Çünkü Pedersen, İslam medeniyetinin kitaba bakışının kalbine iner.</p>
+<p class="reveal">Araplar "kitab" kelimesini herhangi bir yazılı şey için kullanırlardı: bir mektup, bir belge, bir kâğıt parçası. Ama belirli bir kitaptan, yani en doğru anlamıyla "el-Kitab"dan söz ettiklerinde Kur'an'ı kastederlerdi. Pedersen'in vurgusu şudur: Kitap, başka hiçbir dinde İslam'daki kadar merkezî bir rol oynamamıştır. İki kapak arasındaki her kelime Tanrı kelamı sayılmış, dolayısıyla ezelî, yaratılmamış ve dil bakımından mucize kabul edilmiştir.</p>
+<p class="reveal">Pedersen, Hz. Peygamber'in Yahudi ve Hristiyan kitaplarına yakından aşina olmadığını, ama en az şairler kadar bu kitapları merak ettiğini söyler. Onların vahiy ürünü olduğundan şüphesi yoktu; ama bu kitapların kendi halkına niçin kendi dilinde vahyedilmediği sorusu onu herhalde daha fazla rahatsız etmişti. Yahudi kitapları İbraniceydi, gördüğü Hristiyan kitapları muhtemelen Aramiceydi. Bu yüzden Tanrı'nın şimdi de Arapça vahyettiğini anlaması, ona ayrı bir sevinç kaynağı oldu. Kur'an bunu şöyle ifade eder: "Biz onu, akıl erdiresiniz diye Arapça bir Kur'an olarak indirdik." Aslında "ezberden okuma" anlamına gelen Kur'an kelimesi, "ezberden okunan Kutsal Kitap" anlamını da taşır.</p>
+<p class="reveal">Pedersen, semavi bir kitap, yani gökte korunan bir asıl metin fikrinin kökenlerini Babillilere kadar götürür. Babil'in yeni yıl bayramlarında tanrılar müzakere için bir araya gelir ve kader levhaları kaydedilirdi; bu levhalara göklerde ve yerde olacak her şey, insanların alın yazıları, iyi ve kötü işleri yazılırdı. Aynı fikre Eski Ahit'te de rastlanır: Tanrı'nın yapmayı dilediği şeylerin kaydedildiği bir kitabı, iyilerin isimlerinin yazıldığı bir Hayat Kitabı vardır ve hesap günü kitaplar açılacaktır. İşte bu kadim mefhum, İslam'da "ümmü'l-kitab", yani kitapların aslı ve "levh-i mahfuz", yani korunmuş levha olarak yeniden belirir. Bu levha üzerine seçkin kâtipler, yani melekler tarafından semavi kalemlerle yazılır; sonra Cebrail aracılığıyla parça parça indirilir ve Hz. Muhammed'e Arapça, uyumlu bir nesir formunda ezberletilir.</p>
+<p class="reveal">Burada Pedersen ilginç bir tartışmaya girer. Müslüman alimlerin çoğunluğu, Hz. Peygamber'in vahyi yazmadığını, çünkü okuma yazma bilmediğini düşünür ve bunun delilini Kur'an'ın onu "ümmi" diye tanıtmasında bulur. Ama Pedersen, ayetin bağlamının bu kelimeyi, "kendisine daha önce vahiy gelmemiş biri" anlamında kullandığını söyler; nitekim aynı kelime genel olarak Araplar için de kullanılır. Pedersen'e göre bu, müfessirlerin dogmatik bir yorumudur: Peygamber'in başkalarına ait vahiyleri okuyamamasının, onun kendi vahyinin mucizeliğini artıracağı düşüncesine dayanır. Oysa gençliğinde ticaretle uğraşan ve vahiylerinde ticari hayattan pek çok iz bulunan bir kişinin yazıdan habersiz olması, Pedersen'e çok uzak bir ihtimal görünür. Ona göre Hz. Muhammed, tıpkı şairlerin yaptığı gibi davranmıştır: Şair şiirini ravisi ezberleyene kadar tekrar ettiği gibi, Peygamber de vahiyleri bir veya daha fazla mümine ezberletene dek okumuştur. Bu ayetler çok erken bir devirde, deve ve merkep kemikleri, düz taşlar, ağaç yaprakları gibi bulunan her nesnenin üstüne kaydedilmeye başlanmıştı.</p>
+<p class="reveal">Vahiyler ilk olarak Peygamber'in vefatından sonra bir araya getirildi. Zeyd b. Sabit'in, Halife Ebu Bekir tarafından sahih bir derleme oluşturmakla görevlendirildiği kaydedilir; o, hem yazılı belgelere hem de ayetleri ezbere bilenlerin şifahi nakillerine başvurdu. Sonra Halife Osman döneminde bir komisyon son metin üzerinde karar kıldı ve Kur'an nihai şeklini aldı.</p>
+<p class="reveal">Pedersen, ezelî kelam meselesinin nasıl bir tartışmaya yol açtığını da anlatır. İslam, eskiden Hristiyan olan topraklara yayılıp Helenistik felsefe yeni dine nüfuz etmeye başlayınca, Müslümanlar Tanrı'dan neşet eden ve dünyayı yöneten ezelî Logos mefhumuyla tanıştı. Bu mefhum geçmişte Tanrı'nın oğlu İsa'ya uygulandığı gibi, şimdi yeni dinin kutsal kitabına uygulandı. İnsanların telaffuzuyla ortaya çıkan, insan eliyle yazılan bir kitabın ezelî olup olamayacağı, tıpkı Hristiyanların İsa'nın ezelîliğini tartışması gibi tartışıldı. Sonuç, tilavet edilen Arapça Kur'an'ın ezelî ve yaratılmamış olduğu doktriniydi. İlerleyen sayfalarda göreceğimiz Mu'tezile akımı ise tam tersini, yani Kur'an'ın yaratılmış olduğunu savunacak ve bu yüzden çoğunluk nezdinde itibar kazanamayacaktı.</p>
+<p class="reveal">Bu benzersiz başlangıç, koca bir edebiyatın doğuşunu tetikledi. Pedersen, fethin hızını tasvir eder: Peygamber'in 632'deki vefatından sonraki yirmi yıl içinde Suriye, Irak ve Sasani toprakları; sonraki yirmi yılda Mısır ve Kuzey Afrika; sekizinci yüzyıl başında İspanya fethedildi. Hilafet artık Atlantik'ten Çin sınırına uzanıyordu. Siyasi birlik kalıcı olmasa da, bu uçsuz bucaksız coğrafyada özünde İslam'ın bulunduğu ortak bir kültür oluştu ve Arapça da bu kültürle yayıldı. Aramice, Grekçe, Kıptice, Farsça, Türkçe ve Berberce, hepsi onun önünde eğildi. Sadece Farsça, bin yıllarından itibaren, özellikle şiir ve tarih yazımında, Arapçanın yanında bir edebiyat dili olarak bir derece önem kazandı; ama o dil bile artık Arapça kelimelerle doluydu ve en önemli Arapça yazarların çoğu Farslıydı.</p>
+<p class="reveal">Çok geçmeden muazzam bir Arapça edebiyat doğdu. Kur'an metni üzerinde kesinliğe ulaşılınca, Peygamber'in söz ve fiillerini toplayıp tasnif etmeyi amaçlayan bir ilim dalı, yani hadis doğdu. Bu, doktrin, hukuk, ahlak ve adabı kuşatan büyük fıkıh sistemlerine yol açtı. Hristiyanlıkla ve Gnostisizm gibi inançlarla yaşanan çekişme, müstakil bir İslam kelamı doğurdu. Düşünce sistemleri Platon ve Aristoteles felsefelerinden alındı; Helenistik tabiat bilimleri, özellikle tıp, Arapça yazan alimlerce sürdürüldü. Bu antik bilim literatürü Grekçeden yapılan tercümelerden oluşuyordu ve Me'mun'un kurduğu akademi gibi merkezlerce desteklendi. Farsçadan da çok kitap çevrildi; yalnızca İbn Merzuban'ın ellinin üzerinde çeviri yaptığı söylenir. Bu çağın en parlak döneminde yaşamış İbnü'n-Nedim, 987'de tamamladığı "el-Fihrist"te, yapılan tercümelerin ve özgün çalışmaların bir listesini verdi. Arapça artık gramer, belagat ve vezin gibi yeni bir dilbilim sahası haline geldi; eski şiirler ve kadim metinler üzerine şerhler yazıldı; şiir artık yazılı bir edebiyat türü oldu; muazzam bir tarih, coğrafya ve biyografi literatürü doğdu.</p>
+<p class="reveal">Ama Pedersen ince bir gözlem yapar. Kur'an'a gösterilen bütün bu büyük saygıya rağmen, İslam'da yazılı söz kendi başına yeterli bir delil sayılmamıştır. Yazılı metin, daha çok şifahi iletişimin bir temsili olarak görülmüştür. Bir Arap için okumak daima sesli okumaktır; o, harflerin anlattığını, gövdesinin üst kısmını ileri geri sallayarak ritmik bir biçimde okur. Pedersen'in tasviri unutulmazdır: İkindi vakti Kahire'deki Ezher Camii'ne giren biri, derslerini yüksek sesle okuyan öğrencilerin sesini okyanusun çok sesli uğultusuna benzetebilir. Belli bir eğitime ulaşmış her Müslüman Kur'an'dan pek çok yeri ezbere bilir; Ezher'e talebe olmak isteyen, daha on yaşında bir çocuğun, Kur'an'ın tamamını takılmadan ezbere okuyabilmesi kabul şartlarından biriydi. Müslümanlar, bütün yazılı nüshalar yok olsa bile, Kur'an'ın müminlerin kalplerinde yaşadığı için varlığını sürdüreceğini söylerler. Böylece "Kitab"ın şifahi nakli ile yazılı nakli, İslam tarihi boyunca yan yana yürümüştür.</p>
+<aside class="note reveal"><span class="note__tag">Modern Not</span><p>Şimdi araya kısa bir modern not ekleyelim. Pedersen, en eski Kur'an nüshalarının tarihlenmesi konusunda elindeki sınırlı bilgiyle yazıyordu. Aradan geçen seksen yılda bu alanda devrim niteliğinde gelişmeler oldu; ama bunları, kitabın sonundaki modern bölümde toplu olarak ele alacağım. Şimdilik şu kadarını söyleyeyim: Bugün, karbon testiyle tarihlenen ve Hz. Peygamber'in yaşadığı döneme kadar uzanan Kur'an yaprakları elimizdedir, ve bunlar Pedersen'in elinde yoktu. Şimdi ona geri dönelim.</p></aside>
+</div></section>
+<section id="kuran" class="feature">
+  <div class="feature__head reveal"><p class="feature__eyebrow">İkinci Bölümden</p>
+  <h2 class="feature__title">Gökten Yere</h2>
+  <p class="feature__lede">Kur’an, Müslüman tasavvurunda önce göktedir. Katmanlara ve asrın büyük tartışmasına dokunun.</p></div>
+  <div class="plate reveal quran-grid">
+    <div class="quran-col" data-pickgroup>
+      <h3 class="sub-h">İnişin katmanları</h3>
+      <div class="strata">
+        <button class="pick strata__layer" style="width:100%" data-title="Levh-i Mahfuz" data-body="Korunmuş Levha — Kur’an’ın gökteki ezelî aslı; ‘ümmü’l-kitab’, kitabın anası. Tüm vahyin kaynağı burada saklıdır.">Levh-i Mahfuz</button>
+        <button class="pick strata__layer" style="width:84%" data-title="Vahiy" data-body="Söz, Cebrail aracılığıyla yirmi üç yılda parça parça indi; çoğu zaman bir olaya ya da bir soruya cevaben.">Vahiy</button>
+        <button class="pick strata__layer" style="width:70%" data-title="Ezber ve şifahi nakil" data-body="İnen her ayet önce kalplere yazıldı; hafızlar onu sesle yaşattı. Yazı henüz yardımcıydı, ana taşıyıcı bellekti.">Ezber</button>
+        <button class="pick strata__layer" style="width:56%" data-title="Mushaf" data-body="Hz. Osman döneminde tek bir resmî metin halinde toparlandı ve çoğaltıldı. Kitap, gökten yere böyle indi.">Mushaf</button>
+      </div>
+      <div class="strata-detail pg-detail" data-detail><h4 data-slot="title"></h4><p data-slot="body"></p></div>
+    </div>
+    <div class="quran-col" data-pickgroup>
+      <h3 class="sub-h">Halku’l-Kur’an: söz yaratılmış mıdır?</h3>
+      <div class="tab-row debate-row">
+        <button class="pick tab" data-title="Yaratılmıştır" data-body="Mu’tezile’ye göre Kur’an, Allah’ın ezelî zatından ayrı, sonradan var edilmiş ‘mahlûk’ bir kelamdır. Halife Me’mun bu görüşü resmî kıldı; kabul etmeyen alimler ‘mihne’de sınandı.">Mu’tezile</button>
+        <button class="pick tab" data-title="Ezelîdir" data-body="Çoğunluğa göre Kur’an, Allah’ın yaratılmamış ezelî kelamıdır — söz, O’nun sıfatıdır. Bu görüş sonunda galip geldi ve ortodoksi haline geldi.">Ehl-i Sünnet</button>
+      </div>
+      <div class="debate-detail pg-detail" data-detail><h4 data-slot="title"></h4><p data-slot="body"></p></div>
+    </div>
+  </div>
+</section>
+<section id="bolum-3" class="chapter">
+<header class="chapter__head reveal">
+<div class="chapter__marker"><span class="chapter__numeral">III</span></div>
+<p class="chapter__eyebrow">Üçüncü Bölüm</p>
+<h2 class="chapter__title">Kitaplar Nasıl Yazılır ve Aktarılırdı</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">P</span>edersen'in kendisi, kitabının en özgün ve değerli kısmının üçüncü ve dördüncü bölümler olduğunu söyler. Burası, matbaadan önceki yayın hayatının nasıl işlediğini anlatır ve sahiden hayret vericidir.</p>
+<p class="reveal">Her şey camide başlardı. Cami yalnızca ibadet yeri değildi; resmî duyurular orada yapılır, hukuki davalar orada görülür ve en dikkat çekeni, bütün entelektüel hayat orada gelişirdi. Hoca bir halkanın ortasında oturur, etrafında yalnızca genç öğrenciler değil, başka alimler ve eğitimli halktan kimseler de toplanırdı. Kültürel altyapı bütün İslam dünyasında ortaktı. Alimler bir tür kardeşlik cemiyetini paylaşır gibiydi; her birinin uzmanlığı farklı olsa da katı sınırlar yoktu. Bir dil alimi aynı zamanda müfessir, kelamcı, filozof ve tarihçi olabilirdi. Vezirler ve güç sahibi kişiler bile çoğu zaman, ders dinlemekle yetinen değil, konuşmaya başlayınca etraflarında bir halka teşekkül edebilecek alimlerdi.</p>
+<p class="reveal">Pedersen burada güzel bir karşılaştırma yapar. Harun Reşid'in çocuklarına özel hocalık yapan Ahmer, derslerini kendi gösterişli saray yavrusu evinde verirdi; dinleyicilerin ihtiyaç duyacağı bütün yazı malzemeleri orada bulunur, hocanın kendisi de misk ve tütsü kokan elbiseleriyle derse gelirdi. Ne var ki dinleyiciler, kapının eşiğine oturup tozun toprağın içinde önünde diz çöktükleri Ferra'nın derslerini çok daha çok beğeniyorlardı. Müslümanlar sohbet ve diyalogdan hoşlandıkları için, bilgi her zaman kişisel, birebir ilişkilerle aktarılırdı. Meşhur bir gramerci olan Sa'leb bir arkadaşına şöyle der: "İbrahim el-Harbi'nin dil üzerine düzenlediği meclisleri elli yıldır hiç kaçırmadım."</p>
+<p class="reveal">Bu yüzden ilim adamları durmadan seyahat ederdi. Pedersen, rastgele bir örnek olarak, İspanya'nın Mürsiye şehrinde 1174'te doğmuş bir alimin yolculuğunu anlatır. Bu adam 1210'da Kahire'ye gitmiş, oradan Mekke ve Medine'ye, sonra Bağdat'taki Nizamiye Medresesi'ne geçmiş; ardından Vasıt'a, Hemedan'a, Nişapur'a, Merv'e, Herat'a gidip Bağdat'a dönmüş, sonra Halep ve Şam'da kalmış, Musul'a uğramış ve nihayet on yedi yıllık seyahatinin sonunda Kahire'ye varmıştı. Tabii her gittiği yerde notlar almıştı. Pedersen, yirmi yedi yıl seyahat eden ve üç yüz hocadan ders dinleyen başka bir gezginden de bahseder. Yeterince hocadan ders dinleyip notlarını derleyen biri, artık kendisi yazmaya başlayabilirdi.</p>
+<p class="reveal">Her kitap belli bir kalıba göre başlardı. Önce "Rahman ve Rahim olan Allah'ın adıyla" gelir, çünkü bu cümleyle başlanmayan her işin başarısızlıkla sonuçlanacağı söylenirdi. Sonra Allah'a, Resulüne ve onun ailesiyle arkadaşlarına övgüler gelir; yazar burada bütün üslup yeteneğini gösterirdi. İslam öncesinden kalma "amma ba'd", yani "imdi" sözüyle konuya geçilirdi, ama gerçek tartışma hemen başlamazdı; önce Kur'an'dan alıntılarla konuya usulca girilir, sonra yazar kitabı niçin yazdığını anlatırdı. Pedersen alaycı bir notla ekler: Kitabı, etraftan gördüğü büyük baskı yüzünden yazdığını söyleyenler hiç de az değildir. Kitaplara "Kur'an Tefsirinin Engin Deryası" ya da "Tevhid Akidesini Tarifte Emsalsiz İnci" gibi gösterişli isimler vermek çabucak gelenek oldu; ama Pedersen, bu şiirsel başlıklarla kuru muhtevalar arasında çoğu zaman keskin bir tezat görmenin mümkün olduğunu da söyler.</p>
+<p class="reveal">Şimdi en önemli kavrama gelelim: isnad. İslami kitapların muhtevasının büyük bölümü, öncekilerden aktarılan rivayetler şeklinde sunulurdu. Yazar bir bilgiyi naklederken, onu kimden işittiğini, o kişinin kimden işittiğini, ilk kaynağa kadar bütün ravi zincirini sayardı. Bu zincire isnad denir. İsnad, kitabın kesintisiz bir şifahi geleneği temsil ettiğini gösterirdi. Pedersen, "Şarkılar Kitabı" yani Kitabü'l-Eğani'den somut bir örnek verir: Eser, "Bize müneccim Ebu Ahmed, babasından şöyle işittiğini haber verdi" diye başlayan uzun bir zincirle açılır; isnadın kaynağındaki en eski şahıs, yani İshak'ın babası İbrahim el-Mevsıli, yedi yüz kırk üç ile sekiz yüz dört yılları arasında yaşamış meşhur bir şarkıcıydı. Bu titiz alışkanlık, en eski İslami telif faaliyetinin Peygamber'in sözlerini derleyip sıhhatini araştırmaya odaklanmasından doğmuş, sonra bütün ilim dallarına yayılmıştı. Bu yüzden Müslüman bir yazar nadiren "ben" der; kitabın amacı kişisel duyguları ifade etmek ya da özgünlük değildi, hatta cinsel içerikli şiirler bile gelenekçe belirlenmiş sabit deyimlerle söylenirdi. Yazar kendi görüşünü bile çoğu zaman üçüncü bir şahsın ağzından aktarır gibi ifade ederdi. "Ebu Cafer der ki", büyük tarihçi Taberi'nin kendi tarih kitabındaki olağan ifadesiydi.</p>
+<p class="reveal">Peki bir kitap nasıl "yayımlanırdı"? Arapçada yayımlamak için kullanılan kelime, "çıkarttı" anlamına gelir; nitekim "çıktı" sözü "ortaya çıkmak, yayınlanmak" demektir. Ve yayın da aktarım gibi şifahiydi. Bir eser, genellikle camide, insanlara yüksek sesle okunup yazdırılmak suretiyle yayımlanırdı. Buna imla denir. İlk dönem Müslümanları, bir eseri topluma duyurmanın ve daha geniş bir halkanın önüne getirmenin tek yolunu bu sayardı. Ama bu, riskli bir iş de olabiliyordu. Kültür ve edebiyatın serpildiği, ama şiddetli siyasi çatışmaların da yaşandığı dönemde, bir yazarın, havanın muhalif düşünceden yana olduğu bir camide eserini okuması tehlikeliydi. Mu'tezile kelamını benimsemiş bir müfessir, merkezî bir camide eserini okutmaya cesaret edememişti. Öte yandan Sünni Taberi, Şii yönetici kesimi incitmesi yüzünden Taberistan'da verdiği dersi yarıda kesip ülkeyi apar topar terk etmek zorunda kalmıştı.</p>
+<p class="reveal">Bazen bir çalışmanın imlası bitirilemezdi, çünkü yazar onu yarıda bırakırdı. İbn Asakir, Yahudilerin kınanmış özellikleriyle ilgili son dersinden sonra meclisi bırakmıştı. Taberi de güzel ahlak adabı üzerine dört cüzlük bir çalışmayı imla ettirdikten sonra aniden durmuş; böylece beş yüz sayfayı not edenler, yarım kalmış bir eserle yetinmek zorunda kalmıştı.</p>
+<p class="reveal">İmla genellikle hafızadan yapılırdı ve burada Pedersen olağanüstü örnekler verir. Nisaburi, büyük Kur'an tefsirini hafızasından yazdırmış; vefat ettiğinde kütüphanesinde tefsirin sadece dört cildi bulunabilmiş, çünkü gerisi onun zihnindeydi. Filolog Baverdi, dil meseleleri hakkında otuz bin sayfayı hafızasından yazdırmıştı. Endülüslü İbnü'l-Kutiyye, Endülüs tarihini "kalbinden", yani hafızasından yazdırmış, ama lafızları tam vermeyip manen rivayet ettiği için tenkit edilmişti. Ebu Bekir b. Enbari'nin Peygamber'le ilgili kırk beş bin sayfa rivayeti ezberden yazdırdığı ve kendi ifadesine göre on üç sandıklık kitabı ezberinden okuyabildiği söylenir. Pedersen bunun bize inanılmaz geldiğini kabul eder, ama Doğuluların hafızalarını bizim hayal edemeyeceğimiz bir biçimde eğitmeye alışkın olduğunu hatırlatır. Onlar Avrupalılara şöyle derlerdi: "Sizin bilginiz kitaplarınızdadır; biz ise onu kalplerimizde saklarız."</p>
+<p class="reveal">Yazar çalışmasını önce bizzat yazar ve imla sırasında bu yazmayı kullanırdı. Hocanın elindeki orijinal yazmaya, sözlükte "karalanmış" anlamına gelen müsvedde denirdi; temize çekilmiş haline ise mübeyyaza, yani "beyazlatılmış". Müsveddeler sonraki kitapseverler için ayrı bir değer taşırdı. Pedersen, Musul emirinin oğlunun, Kitabü'l-Eğani'nin yazarına ait nüshasını satın alması için bir memur gönderdiğini, ama bu memurun, müellif nüshası burnunun dibinde çok düşük bir fiyata satılırken fark etmediği için azarlandığını anlatır.</p>
+<p class="reveal">Bir kitabın gerçekten tamamlanması, son derece zahmetli bir süreçti. Pedersen burada uzun ve unutulmaz bir örnek verir. Ebu Ömer el-Mutarriz adlı bir alim, "Yakut Kitabı" adlı eserini, 937 yılında, yanında ne kitap ne de notlar olmaksızın, hafızasından imla ettirmeye başlar. Bir öğrencisi her şeyi eksiksiz yazar. Sonra yazar kitaba o kadar ilave yapar ki, başta yazdırdığının iki katına çıkar; öğrencinin deyimiyle "hafızasından yeni yakutlar saçar". Ardından bir başka öğrenci kitabı yazara halkın önünde okur; bu okumaya özel bir isim verilir. Yazar yine ilaveler yapar, sonra bir okuma daha düzenlenir; her okumaya farklı bir ad takılır, sonuncusuna "şifa veren" denir. Nihayet yazar dinleyicileri toplar ve şöyle imla ettirir: "Bu nüsha, okunmasına izin verdiğim en son nüshadır. İçine bana ait olmayan sözler katarak nakleden, bana iftira etmiş demektir." Yani bir kitap, önce yazarın kendisi tarafından okunur, sonra onun gözetiminde, farklı versiyonlarla üç dört kez daha okunurdu. Her okumada yapılan değişiklik ve ilaveler kaydedilir, sonra yeniden yazara okunurdu. Çalışma nihai şeklini ancak böyle, insanların önünde defalarca sesli okunarak kazanırdı.</p>
+<p class="reveal">Sonunda yazar, bu son nüshanın aktarılmasına izin verirdi. Bu izne icazet denir; sözlükteki anlamı "meşru kılmak"tır. Yazar, onayladığı nüshanın üzerine bu izni yazardı. Bilgiyi doğrudan yazardan, onun huzurunda okuyup icazetini alarak edinmek son derece önemliydi. Ulema biyografileri, bir kişinin sadece "falancadan ders dinlediğini" değil, "falancanın huzurunda okuduğunu" da muntazaman kaydederdi. Pedersen, bu zahmetli usulün kökenini Kur'an'ın aktarılma biçiminde bulur. Bir genç Kur'an'ı ezberlediğinde, doğru öğrendiğinden emin olmak için onu muteber bir alimin huzurunda okurdu. Harun Reşid, oğlu Me'mun'a, büyük Kur'an alimi Kisai'nin huzurunda Kur'an okuturdu; Kisai ders boyunca başı önde otururdu, Me'mun bir hata yapınca başını kaldırırdı, genç talebe de durumu anlayıp hatasını düzeltirdi. Aynı yöntem Kur'an dışındaki bütün kitaplara da taşındı.</p>
+<p class="reveal">Son olarak Pedersen, nüshaların karşılaştırılması demek olan mukabeleden söz eder. Yazdığı nüshanın aslıyla uyumlu olup olmadığını kontrol etmek, kitap üretiminin ayrılmaz bir parçasıydı. İhtiyarlığında kitaplardan ve nüsha yazmaktan yorulup hastalanan Ebu Hayyan et-Tevhidi, kitaplarını yakarken şöyle demişti: "Mürekkeple, kâğıtla, parşömenle, okumayla, mukabeleyle, tashihle, müsveddesiyle, temiz nüshasıyla gözlerimi daha fazla niçin yorayım?"</p>
+</div></section>
+<section id="isnad" class="feature">
+  <div class="feature__head reveal"><p class="feature__eyebrow">Üçüncü Bölümden</p>
+  <h2 class="feature__title">İsnad Zinciri</h2>
+  <p class="feature__lede">Bir kitap, ancak güvenilir bir aktarım zinciriyle değer kazanırdı. Aktarımın yollarına dokunun.</p></div>
+  <div class="plate reveal isnad">
+    <div class="chain">
+      <div class="link"><span class="dot"></span><span class="who">Müellif / Kaynak</span></div>
+      <div class="rung">aktarır ↓</div>
+      <div class="link"><span class="dot"></span><span class="who">Râvi</span></div>
+      <div class="rung">aktarır ↓</div>
+      <div class="link"><span class="dot"></span><span class="who">Râvi</span></div>
+      <div class="rung">aktarır ↓</div>
+      <div class="link link--end"><span class="dot"></span><span class="who">Sen — okuyan</span></div>
+    </div>
+    <div class="methods" data-pickgroup>
+      <h3 class="sub-h">Aktarım nasıl olurdu?</h3>
+      <div class="tab-row">
+        <button class="pick tab" data-title="Semâ" data-body="Hocanın metni okuması, talebenin dinlemesi. En makbul yol; çünkü kelime, doğrudan kaynaktan kulağa geçerdi.">Semâ</button>
+        <button class="pick tab" data-title="Kırâat (arz)" data-body="Talebenin metni hocaya okuması, hocanın dinleyip düzeltmesi ve onaylaması. Karşılıklı bir denetimdi.">Kırâat</button>
+        <button class="pick tab" data-title="İcâzet" data-body="Hocanın ‘bunu benden rivayet edebilirsin’ diye verdiği yazılı izin. Kitabın pasaportu gibiydi; onsuz nakil eksik sayılırdı.">İcâzet</button>
+        <button class="pick tab" data-title="Münâvele ve mükâtebe" data-body="Kitabı elden teslim etmek (münâvele) ya da uzaktaki talebeye yazıp göndermek (mükâtebe). İzin, mesafeyi aşardı.">Münâvele</button>
+      </div>
+      <div class="method-detail pg-detail" data-detail><h4 data-slot="title"></h4><p data-slot="body"></p></div>
+    </div>
+  </div>
+  <div class="notebox reveal"><span class="notebox__tag">İmlâ meclisi</span><p>Kimi meclislerde hocanın tek bir sözünü yüzlerce müstensih aynı anda yazardı. Bir tek ‘imlâ’ oturumu, aslında koca bir baskı demekti — matbaadan asırlar önce, canlı bir çoğaltma.</p></div>
+</section>
+<section id="bolum-4" class="chapter">
+<header class="chapter__head reveal">
+<div class="chapter__marker"><span class="chapter__numeral">IV</span></div>
+<p class="chapter__eyebrow">Dördüncü Bölüm</p>
+<h2 class="chapter__title">Varraklar ve Kitapçılar</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">E</span>ğer üçüncü bölüm fikrin kitaba dönüşmesini anlattıysa, dördüncü bölüm o kitabın nasıl çoğaltılıp satıldığını anlatır. Ve buradaki kahraman, varraktır.</p>
+<p class="reveal">Önce alimlerin inanılmaz üretkenliğine bakalım, çünkü Pedersen'in verdiği rakamlar baş döndürücüdür. Bin yılından az önce ölen Merzübani, otuz yedi bin sekiz yüzün üzerinde sayfa yazmıştı; Pedersen bir ayrıntı ekler: Merzübani, hokkasının yanına bir de nebiz, yani hafif şarap şişesi koyarak yazmaya alışkındı, ki bu kesinlikle yaygın bir gelenek değildi, hatta İslam hukukunun açık bir ihlaliydi. Yakut, otuz üç binden fazla sayfa yazmış olmasına rağmen kendi döneminde bile bunların çok azı kalabilmişti. Endülüslü İbn Hazm, dört yüz cilt tutan yaklaşık seksen bin sayfa eser bırakmıştı. Ama bütün rekorların sahibi tarihçi ve müfessir Taberi'dir. Onun Kur'an tefsirinin orijinalinin otuz bin sayfa tuttuğu, ancak üç bin sayfada özetlendiği söylenir. Seksen altı yaşında vefat ettiğinde öğrencileri, yetişkinlik döneminden beri geçen günlerini saymış ve eserlerinin toplam sayfasına bölünce, günde ortalama on dört sayfa yazdığını hesaplamışlardı. Bazıları kırk yıl boyunca günde kırk sayfa yazdığını ileri sürmüştü. İki üç asır sonra yaşayan Mısırlı Süyuti ile bütün rekorlar kırıldı; sadece kitaplarının sayısının altı yüz olduğu söylenir.</p>
+<p class="reveal">Pedersen, bu üretkenliği bir soruyla sınar: Bu yazarlar uzun ilmî seyahatler yaparken, hacca giderken, ibadetlerine vakit ayırırken, dostlarıyla sohbet ederken, çoğu zaman birden fazla eş ve çok sayıda çocukla bir aile sürdürürken, bütün bunları nasıl yazmaya zaman buluyorlardı? Cevabın bir kısmı şudur: Bu edebiyatın azımsanmayacak bölümü, özgün ve inşa edici yetenek gerektiren değil, rivayet aktaran metinlerdi. Yine de, mesela belirli bir görüş uğruna mücadele eden Gazali'nin yetmişin üzerinde eser bırakması, Müslümanlar arasında oluşan büyük manevi gücün bir delilidir.</p>
+<p class="reveal">Bu yoğun emek nasıl ödüllendirilirdi? Pedersen, İslam'da ilim öğrenmenin dinin kendisiyle iç içe olduğunu hatırlatır. Kendini ilme adamak hem iç huzur veriyor hem de Allah rızası için yapılmış, kıyamet günü mükâfatlandırılacak bir ibadet sayılıyordu. Bu yüzden alimler ilim uğruna yoksulluğa razı olur, başkaları da onlara yardım etmekte yarışırdı. Camilere maaş için sayısız vakıf bağışlanmıştı; hocaların geçimi oradan sağlanan dolgun ücretlerle ve eşrafın nakdi yardımlarıyla karşılanırdı. Genel kural, öğretme karşılığında ücret almanın uygun görülmemesiydi; ama hediye her zaman kabul edilirdi. Hediyeyi gizlice vermek, hayır sahibinin faziletini artıran bir unsurdu. Pedersen anlatır: İbrahim el-Harbi, vaktini evindeki küçük bir odada tefekkürle ve nüsha yazmakla geçiren muhtaç bir alimdi; bir akşam adamın biri ona, içinde yiyecek ve beş yüz dirhem bulunan kıymetli bir bohça getirmişti.</p>
+<p class="reveal">Yazarlar eserlerini bir hükümdara ithaf eder, hükümdar da karşılığında cömertçe davranmayı şanından sayardı. "Şarkılar Kitabı"nın yazarı Ali el-Isfahani, eserini yıllarca üzerinde çalıştıktan sonra temiz bir nüshasını bizzat yazıp Halep hükümdarı Seyfüddevle'ye takdim etmiş, karşılığında bin altın almıştı. Ama Bağdat'ın güçlü veziri İsmail b. Abbad, Seyfüddevle'nin eli sıkı davrandığını, yazarın bundan kat kat fazlasını hak ettiğini söylemişti. Isfahani aynı eseri Endülüs'teki idarecilere de göndermiş, Kurtubalı İkinci Hakem'den de bin altın almıştı.</p>
+<p class="reveal">Öğretim karşılığı ücretle hediye arasındaki sınır mutlak değildi. Pedersen, Sibeveyh'in meşhur gramer kitabını okutma karşılığında alimlerin ücret aldığını anlatan birçok hikâye verir. Bir hoca, cam işçiliğinden günde bir buçuk dirhem kazanan yoksul bir öğrencisinden, kendisinden ilim öğrenmek şartıyla her gün bir dirhem almayı kabul etmiş; öğrenci sözünü tutmuş, yolları ayrıldıktan sonra bile parayı ödemeyi sürdürmüştü. Sibeveyh'in kitabını ehil bir hocaya okumanın bedeli yüz altındı. Bir alim, bu meblağ karşılığında bir Yahudi'ye tashih okuması yapmayı, çok sayıda Kur'an ayeti içeren bir eseri bir gayrimüslimin okumasını istemediği için reddetmişti. Bir başka öğrenci ise, içinde kıymetli eşya bulunduğu izlenimi veren süslü bir kutuyu hocasına rehin bırakıp gitmiş; hoca kutuyu açtığında içinin çakıl taşıyla dolu olduğunu görmüştü. Pedersen kuru bir mizahla, bu öğrenciyi mazur göstermek için, yüz altının bir kitabın nüshasını kontrol etmek için yüksek bir bedel olduğunu kabul etmek gerektiğini söyler.</p>
+<p class="reveal">Şimdi varrağa gelelim. Varrak, sayfa anlamındaki "varak" kelimesinden gelir; meslek olarak nüsha çıkaran, yani kitap kopyalayan kişiydi. Varrak aynı zamanda kâtip olduğu için ona "nessah", yani nüsha çıkaran da denirdi. İlimle uğraşan herkes çok sayıda nüsha yazmak zorunda olduğundan, varraklık aslında ilmî hayatın doğal bir sonucu olarak ortaya çıkmıştı. Nitekim pek çok önemli alim ve edebiyatçının isminin yanında "el-varrak" sıfatı bulunur. Varraklık her eğitim seviyesinden insanı kapsardı. Hristiyan Arap filozof Yahya b. Adi geçimini varraklıkla sağlıyordu; istinsah ettiği eserler arasında Taberi'nin tefsiri de vardı, hem de iki kez yazmıştı, ki bu tefsir bugünkü baskısıyla on üç kalın cilt tutar. "el-Fihrist" kataloğunun yazarı İbnü'n-Nedim de bir varraktı. Pedersen'in geniş iktibaslar yaptığı coğrafyacı Yakut, aslen bir köleydi; 1200 yılında azat edildikten sonra nessahlık yaparak geçinmişti. Aslında zengin bir adamken babasından kalan mirası hesapsızca tüketip varraklığa mecbur kalanlar bile vardı.</p>
+<p class="reveal">Pedersen'in en önemli tespiti şudur: Bağımsız bir varrak, günümüz Batı dünyasında matbaa ile kitap satıcısının işlevlerini beraberce yerine getirmiştir; hatta buna yayınevini de eklemek mümkündür. Bir yazarın varrağı, kitabın ilk nüshalarına sahip olduğu için, o kitabı isteyen herkesin başvuracağı ilk kişiydi. Onuncu yüzyılda yaşamış bir varrak, bir gün uğradığı şair Naşii'nin kendisine şöyle dediğini anlatır: "Ben rağbet görecek bir kaside söyledim. İnsanlara sunabilmem için onu senin yazmanı istiyorum." Yani kitap telifi varraklar üzerinden gerçekleşir, telif edilen kitaplar yine onlar aracılığıyla piyasaya çıkardı.</p>
+<p class="reveal">Varrakların yazarlarla ekonomik bağı yoktu, bağımsız bir sınıftılar. Pedersen, dilci Ferra'nın başına gelenleri anlatır. Halife Me'mun, Ferra'ya dil üzerine bir eser yazdırmış, onu sarayın bir dairesine yerleştirmiş, emrine kâtipler vermişti. Ferra'nın iki özel varrağı vardı. İmla bittiğinde bu varraklar, para koparmak için kitabı halka göstermemiş, ancak her beş sayfa için bir dirhem karşılığında vermiş. İnsanlar şikâyet edince Ferra varrakları ikna etmeye çalışmış, ama varraklar derslerini sadece para kazanmak için takip ettiklerini, bunun ekmek paraları olduğunu açıkça söylemişler. Bunun üzerine Ferra aynı konuyu çok daha geniş işleyen yeni bir meclis düzenleyeceğini duyurmuş; o meclislerde sadece Fatiha suresinin ilk kelimelerinin tefsiri yüz sayfa tutmuş. İşte o zaman varraklar yola gelmiş ve istenen ücreti, on sayfa başına bir dirhemi kabul etmek zorunda kalmışlar.</p>
+<p class="reveal">Kitaplar nasıl satılırdı? Tıpkı diğer mallar gibi, pazarlıkla. Her kitap tek tek elle üretildiği için sabit fiyat diye bir şey yoktu; aslında pazarlık Doğu'da hâlâ yaygındır. Bazen açık artırma yapılırdı; insanlar halka olur, kitap yüksek sesle tanıtılır, teklifler birbirini izlerdi. Normal satışta alıcı fiyatı yavaş yavaş indirmeye çalışırken, açık artırmada fiyat tedricen yükselirdi; Pedersen, açık artırmanın Kur'an'ın yasakladığı kumar güdüsünü de tatmin ettiğini ince bir notla ekler. Çok yönlü yazar ve büyük bir kitap kurdu olan Cahız, kitapları satın almak yerine, varraklardan dükkânlarını kiralayıp geceleri orada okuyarak vakit geçirmiş, çünkü bu daha ucuza geliyordu.</p>
+<p class="reveal">Kitapçı dükkânları şehirlerde belli mahallelerde kümelenirdi, ki bu gelenek bugün de tamamen terk edilmiş değildir. Bağdat'ta "varraklar çarşısı" Mansur'un dairevi şehrinin biraz dışında, bir kanalın yanındaydı; orada yaklaşık yüz dükkân vardı. Kahire'de "sahaflar çarşısı" vardı. İbn Battuta, 1327'de Şam'da, görkemli Emevi Camii'nin yanında kâğıt, kalem, mürekkep ve kitapla ilgili malzeme satan dükkânlardan söz eder. Kitapseverler bu dükkânlara uğrar, oturur, edebiyat dünyasının dedikodularını ve günlük meseleleri konuşarak vakit geçirirdi; ulema biyografilerindeki hikâyelerin çoğu işte buralarda yaşanmıştı. Kitapçılar da diğer esnaf gibi, "şeyh" denilen itibarlı bir başkanın yönetiminde bir lonca halinde örgütlenmişti. İbn Haldun, meşhur Mukaddime'sinde, telif sayısındaki artışın, istinsah ve tashih gibi kitapla ilgili her işi yapan varraklık mesleğini doğurduğunu söyler.</p>
+<p class="reveal">Pedersen bölümü, varraklığın yavaş ölümüyle bitirir. Kitapların çoğunun matbaada basıldığı çağda, varrakların işlevini matbaalar üstlendi. Ama ilginçtir, varraklık tamamen sona ermiş değildi. Avrupalı ve Doğulu araştırmacıların Doğu kütüphanelerindeki yazmaların kopyasına duydukları ihtiyaç, nessahlar için yakın zamana kadar bir ekmek kapısıydı. Pedersen, yaklaşık elli yıl öncesine kadar, yani on dokuzuncu yüzyıl sonlarında, Kahire ve Şam'ın büyük kütüphanelerinde, kalem kutularını ve hokkalarını yanlarına alıp, çelik kalem yerine ısrarla kamış kalemle yazan müstensihlerin çalıştığını anlatır. Sonunda fotoğraflama yöntemi, asırlardır süren, kültürel önemi çok büyük bu mesleğin son temsilcilerinin ayağını kaydırdı. Artık eski tarz müstensihlere rastlamak, yalnızca ücra yerleşimlere mahsus bir ihtimaldir.</p>
+</div></section>
+<section id="istatistik" class="feature">
+  <div class="feature__head reveal">
+    <p class="feature__eyebrow">Üçüncü &amp; Dördüncü Bölümden</p>
+    <h2 class="feature__title">Rakamlarla Üretkenlik</h2>
+    <p class="feature__lede">Matbaadan önce, tek tek elle. Yine de bu alimlerin bıraktığı hacim bugün bile inanılması güç.</p>
+  </div>
+  <div class="bigstats reveal">
+    <div class="bigstat"><span class="bigstat__num">600</span><span class="bigstat__lbl">Süyuti'nin telif ettiği eser sayısı</span></div>
+    <div class="bigstat"><span class="bigstat__num">14</span><span class="bigstat__lbl">Taberi'nin günlük sayfa ortalaması (ömür boyu)</span></div>
+    <div class="bigstat"><span class="bigstat__num">400</span><span class="bigstat__lbl">İbn Hazm'ın cilt sayısı (≈ 80.000 sayfa)</span></div>
+  </div>
+  <div class="reveal">
+    <h3 class="sub-h">Sayfa üretimi, tahmini</h3>
+    <div class="bars" data-animate>
+      <div class="bar"><span class="bar__lbl">İbn Hazm</span><span class="bar__track"><span class="bar__fill" style="--val:95%"></span></span><span class="bar__val">≈ 80.000</span></div>
+      <div class="bar"><span class="bar__lbl">İbn Enbari · ezberden</span><span class="bar__track"><span class="bar__fill" style="--val:56%"></span></span><span class="bar__val">≈ 45.000</span></div>
+      <div class="bar"><span class="bar__lbl">Merzübani</span><span class="bar__track"><span class="bar__fill" style="--val:47%"></span></span><span class="bar__val">37.800</span></div>
+      <div class="bar"><span class="bar__lbl">Taberi · tefsir</span><span class="bar__track"><span class="bar__fill" style="--val:38%"></span></span><span class="bar__val">30.000</span></div>
+      <div class="bar"><span class="bar__lbl">Baverdi</span><span class="bar__track"><span class="bar__fill" style="--val:38%"></span></span><span class="bar__val">30.000</span></div>
+    </div>
+    <p class="bars-cap">Kaynaklarda geçen rakamlara dayalı yaklaşık değerler</p>
+  </div>
+  <div class="reveal">
+    <h3 class="sub-h">Bir kitabın bedeli</h3>
+    <div class="pricegrid">
+      <div class="price"><span class="price__v">100 <em>dinar</em></span><span class="price__l">Sibeveyh'in gramerini ehil bir hocaya okumanın bedeli</span></div>
+      <div class="price"><span class="price__v">1.000 <em>altın</em></span><span class="price__l">Seyfüddevle'nin Kitabü'l-Eğani için ödediği — vezir İbn Abbad'a göre yine de az</span></div>
+      <div class="price"><span class="price__v">1 <em>dirhem</em></span><span class="price__l">Yoksul bir öğrencinin günlük kazancı; ilim ona böyle pahalıya mal oldu</span></div>
+      <div class="price"><span class="price__v">900 <em>altın</em></span><span class="price__l">On ikinci yüzyılda bir hattatın süslü yazı takımının fiyatı</span></div>
+    </div>
+  </div>
+  <div class="notebox reveal"><span class="notebox__tag">Hafıza</span><p>Bu rakamların çoğu <em>ezberden</em> yazdırılmıştı. İbn Enbari'nin kırk beş bin sayfa rivayeti ve on üç sandık dolusu kitabı ezbere okuyabildiği söylenir. Doğulular Avrupalılara şöyle derdi: “Sizin bilginiz kitaplarınızda; biz onu kalplerimizde saklarız.”</p></div>
+</section>
+<section id="bolum-5" class="chapter">
+<header class="chapter__head reveal">
+<div class="chapter__marker"><span class="chapter__numeral">V</span></div>
+<p class="chapter__eyebrow">Beşinci Bölüm</p>
+<h2 class="chapter__title">Yazı Malzemeleri ve Kâğıdın Devrimi</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">B</span>u bölüm, belki de bütün kitabın en heyecan verici hikâyesini barındırır: kâğıdın hikâyesi. Ama önce ondan öncekilere bakalım.</p>
+<p class="reveal">İbnü'n-Nedim, insanların yazı için kullandığı malzemelerin bir listesini verir: tahta, ağaç kabuğu, ağaç yaprağı, ipek, hayvan derisi, parşömen, papirüs ve son olarak kâğıt. İlk Müslümanlar, Kur'an'ın indiği günlerde, ellerindeki her şeyin üzerine yazıyorlardı: ince beyaz taşlar, çömlek parçaları, deve, koyun ve merkep kemikleri. Tahta özellikle okullarda yazı tableti olarak kullanıldı. İpek de yazıya elverişliydi, ama önce ağaç zamkına daldırılıp özel bir taşla düzleştirilmesi gerekirdi; yaygın değildi. Pedersen ilginç bir örnek verir: Viyana'da, üzerinde Kur'an'ın tamamı yazılı keten bir şal bulunmaktadır.</p>
+<p class="reveal">İnsanlar parşömen kullanmadıkları zaman genellikle deri kullanırdı; Arabistan'da geniş ölçekli deri ihracatı yapılırdı. Pedersen, Sasani sarayından hoş bir ayrıntı aktarır: Vergi memurlarının kral Hüsrev Perviz'e gönderdiği raporlar beyaz deriden bir rulo halinde giderdi, ama kokusu kralı rahatsız ettiğinden deri sarı safranla boyanıp gül suyuyla ıslatılırdı.</p>
+<p class="reveal">Derinin özel olarak işlenmesiyle, daha ince ve daha sağlam olan parşömen elde edilirdi. Parşömen, özellikle Kur'an yazımında çok kullanıldı; bugün elimizdeki en eski büyük mushaflar parşömen üzerinedir. Ama parşömen pahalıydı, bu yüzden başka malzemeler tercih edilirdi.</p>
+<p class="reveal">Ucuz malzeme papirüstü. Papirüs, Nil kıyısında yetişen, üç köşeli gövdesi olan bir bitkiden yapılırdı ve eskiden beri tümüyle Mısır'ın tekelindeydi. Bitkinin gövdesinden uzun çubuklar kesilir, kurutulur, birbirine dik iki tabaka halinde dizilir, ıslatılıp dövülerek birleştirilir ve preslenerek yaprak haline getirilirdi. Mısır'ın fethinden sonra papirüs, Arapça yazanların günlük malzemesi oldu; günümüze ulaşan papirüsler arasında 642'den kalma Arapça bir tane vardır. İlk Abbasi halifesinin veziri Halid b. Bermek, vergi ve askeri kayıtlarda tomar yerine, iki kapak arasına konmuş sayfalardan oluşan kitabı, yani kodeksi kullanmaya başlattı. Devlet daireleri çoğu zaman papirüsü tercih ederdi, çünkü papirüsteki bir yazıyı silip halifenin mektubunu tanınmaz hale getirmek mümkün değildi; yani resmî yazışmalar daha güvenli olurdu.</p>
+<p class="reveal">Ama asıl devrim kâğıttı. Ve kâğıdın hikâyesi bir savaşla başlar. Kâğıt ilk olarak Çin'de icat edilmişti; rivayete göre milattan önce 105 yılında. Üretim için dut ağacı kabuğu, bambu, paçavralar ve kenevir lifleri kullanılırdı. Yüzyıllarca Çin'in komşularına satılan bir maldı. Sonra, 751 yılının temmuz ayında, Araplar Maveraünnehir'i fethedip Çin sınırına dayandı. Fergana ve Şaş, yani bugünkü Taşkent emirleri arasındaki bir mücadelede Çin bir tarafı destekledi; Araplar devreye girdi ve Semerkand yakınlarında, Talas dolaylarında Çin destekli güçleri ağır bir yenilgiye uğrattı. Esir alınıp Semerkand'a götürülenler arasında Çinli kâğıt ustaları vardı. İşte Çin usulü kâğıt imalatını İslam topraklarına getirenler, bu esirler oldu.</p>
+<p class="reveal">Ne var ki Müslümanlar bu sanatı olduğu gibi kopyalamakla kalmadı. Kâğıt için gereken dut ağacı o bölgelerde yetişmediğinden, keten paçavralarının düzgün liflerine başvurdular; nitekim İbnü'n-Nedim, Horasan kâğıdının ketenden yapıldığını söyler. Böylece paçavra kâğıdı icat edildi. "Kâğıt" kelimesi bile bu yolculuğun izini taşır: Araplar, kelimeyi Semerkand'ın Farsça konuşan halkından aldı; onlar da Çince "dut ağacı kabuğundan kâğıt" anlamına gelen bir kelimeden almıştı. Yeni malzeme önce "Semerkand kâğıdı" ya da "Horasan kâğıdı" diye anıldı, sonra bütün İslam dünyasına yayıldı. Harun Reşid devrinde kâğıdı Irak'a getiren, daha önce kâğıt mushaf kullanımını başlatan Bermeki ailesinden Cafer b. Yahya oldu.</p>
+<p class="reveal">Kısa sürede kâğıt değirmenleri her yere kuruldu: Semerkand ve Bağdat'ın yanı sıra Mısır, Suriye, yani Şam, Taberiye, Hama ve Trablus; Kuzey Afrika, İspanya ve İran. İspanya'daki Şatıbe şehri, on ikinci yüzyılda diğer merkezlerden daha kaliteli kâğıt üretir, hem Doğu'ya hem Batı'ya ihraç ederdi. Avrupa ise kâğıt endüstrisini ancak çok daha sonra kurmaya başlayacaktı. Pedersen, 1200 dolaylarında Mısır'ı ziyaret eden Bağdatlı bir doktorun, bedevilerle çiftçilerin mumyaların ketenlerini soyup kâğıt üreticilerine sattıklarını anlattığını da aktarır; yani binlerce yıllık mumyaların keteni, yeni kitapların kâğıdına dönüşüyordu.</p>
+<p class="reveal">Pedersen, kâğıdın üretim sürecini ayrıntılı anlatır. Paçavralar çözülür, taraklanır, kireçli suda bekletilip hamur edilir, defalarca yıkanıp güneşte ağartılır, değirmen taşıyla öğütülür. Sonra arasına örtü gerilmiş, eleği andıran bir kalıba dökülür, düzlenir, keçe kaplı tahta üzerine konup kurutulur. Yapraklar un ve buğday nişastasıyla yoğurulup beyazlatılır, sonra akik taşı veya camla preslenip parlatılır. Son aşamaya "terbiye etme" denir; kâğıdı sıkılaştırır ve mürekkebin dağılmasını önler.</p>
+<p class="reveal">Kâğıdın büyük bir avantajı, farklı renklerde üretilebilmesiydi. Pedersen renkleri tek tek sayar: çivit otundan mavi, safran ve limondan sarı, çözeltilmiş bir böcek mumundan kırmızı, safranla maviden zeytin yeşili, safran ve bakır pasından yeşil, mavi ile kırmızıdan mor kâğıtlar üretilebiliyordu. İbnü'n-Nedim altı kâğıt cinsini isimleriyle sayar; ilki dışında hepsi, kâğıt üretilen merkezlerdeki idarecilerin adıyla anılırdı: firavuni, süleymani, caferi, talhi, tahiri ve nuhi kâğıt. Pedersen güzel bir dil ayrıntısı da ekler: Yirmi beş yaprağın bir araya gelmiş haline Farsçada "dest", yani el denirdi; beş destelik bir bohçaya "rizme". İşte bu "rizme" kelimesi İtalyancaya, İspanyolcaya, Fransızcaya, Almancaya ve nihayet İngilizceye "ream" olarak geçti. Bugün İngilizcede bir top kâğıda hâlâ "ream" denmesinin sebebi, bin yıl önceki bu Arapça kelimedir.</p>
+<p class="reveal">Mürekkep genellikle mazı ve zaç yağından yapılırdı; filozof Gazali bunu bir vesileyle anlatır. İdeali saf siyahtı; dokuzuncu yüzyılda bir şair, "süzülen kuzgun kanatlarına benzer mürekkep ve parlak bir serap gibi papirüs"ten söz eder. Mavi, yeşil ve kırmızı mürekkepler de kullanılırdı; kırmızı özellikle Kur'an'ın harekelerinde ve sure isimlerinde tercih edilirdi. Pedersen, görünmez mürekkebin bile bilindiğini anlatan ilginç bir reçete aktarır. Kurtubalı İbn Abdirabbih şöyle der: Yazıyı gizlemenin en sağlam yolu, taze süt alıp onunla papirüsün üstüne yazmaktır; mektubu alan kişi üzerine sıcak kül serpince yazılar görünür hale gelir. İstersen, gündüz gizli kalıp gece okunabilen bir yazı için kaplumbağa ödüyle yazabilirsin. İslam dünyasının hararetli siyasi ortamında bu gizli yazılar sıkça kullanılırdı, ama kitap söz konusu olduğunda pek önem taşımazdı.</p>
+<p class="reveal">Yazı aleti kamış kalemdi; özellikle Nil'de bol bulunurdu. Kamış keskin bir bıçakla, çok dikkatle kesilirdi; ne çok kalın ne çok ince, sert olmalıydı, bir süre suda yatırıldıktan sonra kahverengiye döndüğü an en iyi haliydi. Hattatın, kalemin sağ tarafını mı sol tarafını mı, ucunun üstünü mü altını mı kullanacağını belirleyen ayrıntılı kurallar vardı. Hattat malzemesini, bir ucunda hokka yeri bulunan bir kutuda saklardı; bu yazı takımları, bilhassa İran'da, süslü motiflerle güzelce bezenirdi. Yakut, on ikinci yüzyıl hattatlarından birinin dokuz yüz altına satılan pahalı bir yazı takımı olduğunu kaydeder.</p>
+<p class="reveal">Pedersen, yazının erkeklerin işi sayıldığını, ama kadınların da bu sanata katıldığını gösteren örnekler verir. Dokuzuncu yüzyılda bir vezir, hanım bir hattattan ilham alarak yazı malzemelerini şöyle tasvir eder: "Yazısı yüzü kadar güzel, mürekkebi saçlarının karasına benzer. Kağıdı cildine, kalemi parmak uçlarına benzer."</p>
+<p class="reveal">Kamış, bütün bu malzemeler içinde bir bakıma en önemlisi olduğundan, zamanla bütün kâtipler sınıfının sembolü oldu. Askeri sınıfa "seyfiyye", yani kılıç ehli denmesine karşılık, kâtiplere "kalemiyye", yani kalem ehli denirdi. Ve kalem manevi bir anlam da taşıyordu, çünkü Kur'an'ın 68. suresi "Kaleme ve onların yazdıklarına andolsun" diye başlar. İlk inen ayetlerden biri ise insana "kalemle öğretenin, insana bilmediğini bildirenin" Rabbin keremi olduğunu söyler. Böylece kalem, insana Kitap'la bahşedilen bütün harikulade bilginin sembolü haline geldi.</p>
+</div></section>
+<section id="kagit" class="feature"><div class="feature__head reveal"><p class="feature__eyebrow">Beşinci Bölümden</p><h2 class="feature__title">Kağıdın Serüveni</h2><p class="feature__lede">Bir savaş esiriyle başlayan yolculuk: Çin'den Semerkand'a, Bağdat'tan Endülüs'e ve nihayet Avrupa'ya.</p></div><div class="plate reveal"><div id="map-paper" class="leafmap"></div><p class="map-cap">Suluboya harita — kâğıdın doğudan batıya yolculuğu. Yakınlaştırın, şehirlere dokunun.</p></div><div class="reveal"><h3 class="sub-h">Bir yaprak nasıl yapılırdı</h3></div><div class="paper-mill plate reveal" data-pickgroup data-stepper data-hover>
+  <div class="mill-stage"><svg viewBox="0 0 420 220" class="mill-svg" aria-hidden="true">
+    <g class="mill-scene" data-hot="1"><text class="ms-num" x="210" y="180" text-anchor="middle">١</text>
+      <g class="ms-icon" transform="translate(210,100)"><path class="ms-line" d="M-36 -12 q12 -10 24 0 q12 10 24 0 q12 -10 24 0 l0 26 q-12 10 -24 0 q-12 -10 -24 0 q-12 10 -24 0 z"/><path class="ms-line" d="M-30 2 q10 -8 22 0 q12 8 24 0"/></g></g>
+    <g class="mill-scene" data-hot="2"><text class="ms-num" x="210" y="180" text-anchor="middle">٢</text>
+      <g class="ms-icon" transform="translate(210,100)"><path class="ms-line" d="M-30 -18 L-24 22 L24 22 L30 -18"/><path class="ms-fill" d="M-26 -6 L-22 20 L22 20 L26 -6 Z"/><path class="ms-line" d="M-26 -6 q26 9 52 0"/><circle class="ms-line" cx="-6" cy="6" r="3" fill="none"/><circle class="ms-line" cx="10" cy="2" r="4" fill="none"/><path class="ms-line" d="M16 -34 L8 -8"/></g></g>
+    <g class="mill-scene" data-hot="3"><text class="ms-num" x="210" y="180" text-anchor="middle">٣</text>
+      <g class="ms-icon" transform="translate(210,96)"><circle class="ms-fill" cx="-22" cy="-14" r="14"/><circle class="ms-line" cx="-22" cy="-14" r="14" fill="none"/><g class="ms-line"><path d="M-22 -36 v-8"/><path d="M-44 -14 h-8"/><path d="M-37 -29 l-6 -6"/><path d="M-7 -29 l6 -6"/></g><path class="ms-line" d="M-44 24 q14 -10 28 0 q14 10 28 0 q14 -10 28 0"/><path class="ms-line" d="M-44 38 q14 -10 28 0 q14 10 28 0 q14 -10 28 0"/></g></g>
+    <g class="mill-scene" data-hot="4"><text class="ms-num" x="210" y="180" text-anchor="middle">٤</text>
+      <g class="ms-icon" transform="translate(200,96)"><circle class="ms-line" cx="-28" cy="6" r="28" fill="none"/><g class="ms-line"><path d="M-28 -22 v56 M-56 6 h56 M-48 -14 l40 40 M-8 -14 l-40 40"/></g><path class="ms-line" d="M0 6 H64"/><path class="ms-line" d="M40 6 v34"/><rect class="ms-fill" x="28" y="40" width="26" height="14" rx="3"/><path class="ms-line" d="M22 64 h44"/></g></g>
+    <g class="mill-scene" data-hot="5"><text class="ms-num" x="210" y="180" text-anchor="middle">٥</text>
+      <g class="ms-icon" transform="translate(210,98)"><path class="ms-line" d="M-46 24 L46 24 L38 48 L-38 48 Z"/><path class="ms-fill" d="M-40 30 L40 30 L34 46 L-34 46 Z"/><rect class="ms-line" x="-40" y="-34" width="80" height="52" rx="3" fill="none"/><rect class="ms-fill" x="-32" y="-26" width="64" height="36" rx="2"/><g class="ms-line"><path d="M-24 24 v12"/><path d="M0 24 v16"/><path d="M24 24 v10"/></g></g></g>
+    <g class="mill-scene" data-hot="6"><text class="ms-num" x="210" y="180" text-anchor="middle">٦</text>
+      <g class="ms-icon" transform="translate(206,100)"><rect class="ms-fill" x="-54" y="-18" width="92" height="44" rx="2"/><rect class="ms-line" x="-54" y="-18" width="92" height="44" rx="2" fill="none"/><ellipse class="ms-fill" cx="-2" cy="0" rx="20" ry="11"/><ellipse class="ms-line" cx="-2" cy="0" rx="20" ry="11" fill="none"/><path class="ms-line" d="M14 -8 L52 -34"/><path class="ms-line" d="M44 -40 l4 8 l8 2 l-6 6 l1 9 l-8 -4 l-8 4 l1 -9 l-6 -6 l8 -2 z"/></g></g>
+  </svg></div>
+  <div class="mill-controls">
+    <button class="mill-prev" aria-label="Önceki adım">‹</button>
+    <div class="mill-dots">
+      <button class="pick" data-part="1" data-title="1 · Paçavra" data-body="Keten ve kenevir paçavralar toplanır, çözülüp taraklanarak liflerine ayrılır. İyi kâğıt, eski ve yıpranmış bezden çıkardı.">1</button>
+      <button class="pick" data-part="2" data-title="2 · Kireç banyosu" data-body="Lifler kireçli suda günlerce bekletilir; kir ve yağ çözülür, paçavra yumuşak bir hamura döner.">2</button>
+      <button class="pick" data-part="3" data-title="3 · Yıkama ve ağartma" data-body="Hamur defalarca yıkanır, güneşte ve akarsuda ağartılır. Beyazlık, kâğıdın değerini doğrudan belirlerdi.">3</button>
+      <button class="pick" data-part="4" data-title="4 · Öğütme" data-body="Su gücüyle dönen tokmaklar ya da değirmen taşı lifleri döver; ne kadar ince dövülürse kâğıt o kadar düzgün olurdu.">4</button>
+      <button class="pick" data-part="5" data-title="5 · Kalıba dökme" data-body="İnce kamış veya tel bir elek hamura daldırılıp kaldırılır; su süzülürken yüzeyde bir yaprak oluşur, keçeye aktarılıp preslenir.">5</button>
+      <button class="pick" data-part="6" data-title="6 · Terbiye ve parlatma" data-body="Kuruyan yaprak nişastayla mühürlenir (âhar), sonra akik ya da çakmak taşıyla parlatılır; mürekkep ancak böyle kaymadan tutardı.">6</button>
+    </div>
+    <button class="mill-next" aria-label="Sonraki adım">›</button>
+  </div>
+  <div class="mill-detail pg-detail" data-detail><h4 data-slot="title"></h4><p data-slot="body"></p></div>
+</div><div class="reveal"><h3 class="sub-h">Renkli kâğıtlar</h3><div class="swatches"><div class="swatch"><span class="swatch__c" style="--c:#29507c"></span><span class="swatch__n">Mavi</span><span class="swatch__s">çivit otu</span></div><div class="swatch"><span class="swatch__c" style="--c:#c8a13a"></span><span class="swatch__n">Sarı</span><span class="swatch__s">safran</span></div><div class="swatch"><span class="swatch__c" style="--c:#9c3022"></span><span class="swatch__n">Kırmızı</span><span class="swatch__s">böcek mumu</span></div><div class="swatch"><span class="swatch__c" style="--c:#4a6b3f"></span><span class="swatch__n">Yeşil</span><span class="swatch__s">safran + bakır pası</span></div><div class="swatch"><span class="swatch__c" style="--c:#5a3f6b"></span><span class="swatch__n">Mor</span><span class="swatch__s">mavi + kırmızı</span></div></div><div class="tags"><p class="tags-lead">İbnü’n-Nedim’in adlarıyla saydığı altı kâğıt cinsi</p><span class="tag">firavuni</span><span class="tag">süleymani</span><span class="tag">caferi</span><span class="tag">talhi</span><span class="tag">tahiri</span><span class="tag">nuhi</span></div></div><div class="notebox reveal"><span class="notebox__tag">Söz kökeni</span><p>Yirmi beş yaprağın bir araya gelmiş haline Farsça <em>deste</em>, beş destelik bohçaya ise <em>rizme</em> denirdi. Bu kelime İtalyanca, İspanyolca, Fransızca ve Almanca üzerinden İngilizceye <em>ream</em> olarak geçti — bugün bir top kâğıda hâlâ böyle denmesinin sebebi budur.</p></div></section>
+<section id="bolum-6" class="chapter">
+<header class="chapter__head reveal">
+<div class="chapter__marker"><span class="chapter__numeral">VI</span></div>
+<p class="chapter__eyebrow">Altıncı Bölüm</p>
+<h2 class="chapter__title">Arap Yazısı ve Büyük Hattatlar</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">B</span>u bölüm, Arap harflerinin nasıl geliştiğini ve hat sanatının nasıl İslam'ın en itibarlı sanatı haline geldiğini anlatır.</p>
+<p class="reveal">Pedersen önce kaynaklarını sıralar. Kitap ve yazı hakkında bilgi veren onuncu yüzyıl eserleri, Kurtubalı İbn Abdirabbih'in "el-Ikdü'l-ferid"i, Iraklı Suli'nin risalesi ve Bağdat'ın varrakı İbnü'n-Nedim'in "el-Fihrist"idir. Sonra İbn Haldun'un Mukaddime'si ve Mısırlı Kalkaşendi'nin, devlet görevlileri için yazdığı on dört ciltlik dev başvuru eseri gelir; bu eserin bir cildinde her harfin nasıl yazılması gerektiği tek tek anlatılır. İşte yazı, böylesine büyük bir özenle korunmuştur.</p>
+<p class="reveal">İslami rivayetler, her sanatı ilk icra edeni bulma konusunda menkıbelerle doludur. Bazı eserler, ilk yazı yazanın Hz. Adem olduğunu iddia eder; Adem balçık üzerine yazmış, sonra Nuh Tufanı'ndan sonra herkes kendi yazısını icat etmiş. Pedersen bunda ince bir hakikat görür: Demek ki İslam devrinde, Irak ve Suriye'deki yıkıntılarda bulunan kil tabletler biliniyordu ve üzerlerindeki kama şeklindeki karakterlerin çok eski yazılar olduğu doğru tahmin edilmişti. İlginç olan, çoğu yazarın, Arap alfabesinin Aramiceden alındığının farkında olmasıdır.</p>
+<p class="reveal">Pedersen, harflerin pratik bir sorununa uzun uzun değinir. Araplar Nabatilerden yirmi iki harfli bir alfabe almışlardı. Ama Arapça eski Sami seslerinin çoğunu korumuştu, oysa Aramicede bunların bir kısmı başka seslerle karşılanırdı. Bu yüzden Arapçanın yedi sesi alfabede karşılıksız kalıyordu. Üstelik basitleştirme sürecinde bazı harfler birbirine çok benzemişti. Bu sorunu çözmek için harflerin üstüne ve altına noktalar kondu; en eski papirüslerde, 643'ten kalma olanlarda bile bu noktalar görülür. İslami rivayetler noktalama sistemini başlatan ilk kişi olarak Ebü'l-Esved ed-Düeli'yi gösterir, ama keşfedilen papirüsler bu noktaların onun zamanında zaten kullanıldığını göstermektedir. İlginç bir ayrıntı: Kuzey Afrika ve İspanya'yı içine alan Mağrib'de farklı bir noktalama vardı; normalde fe harfine üste bir nokta, kaf harfine üste iki nokta konurken, Mağrib yazısında fe harfinin altına, kafın üstüne nokta konurdu.</p>
+<p class="reveal">Harekeler, yani sesli işaretler de zamanla geliştirildi. Başlangıçta bunlar da noktalarla gösterildi: harfin üstündeki nokta a sesini, ortasındaki u sesini, alttaki i sesini belirtirdi. Ama bu karışıklığı artırdı, çünkü nokta zaten başka amaçla kullanılıyordu; nitekim büyük alim Malik b. Enes, camilerdeki Kur'an nüshalarında bu işaretlerin bulunmasını kabul etmiyordu. Sonra, sekizinci yüzyılda, bugün hâlâ kullandığımız sistem geliştirildi: u sesi için küçük bir vav, a sesi için yatık bir çizgi, i sesi için harfin altına benzer bir çizgi. Bütün bu yardımcı işaretler dikkatle konduğunda son derece faydalıydı; ama gerek kitabelerde gerek mektup ve yazmalarda çoğu zaman tamamen ihmal edilirdi. Pedersen, harekeli bir yazma bulmanın son derece nadir olduğunu, dolayısıyla Arapça bir yazmayı okumanın daima güçlüklerle dolu olduğunu söyler.</p>
+<p class="reveal">İlk yüzyılların önde gelen yazı türü Kufi idi. Müslümanlar bu yazının adını, Irak'ın ilk başşehri ve uzun süre ilim yuvası olan Kufe'den aldığına inanırdı, ama gerçekte Kufi tedricen gelişmiş bir yazıdır. Ağır, kalın ve düz çizgileriyle, köşeli şekilleriyle Kufi, taşa kazımaya ve abidevi kitabelere son derece uygundu; Emevilere ait bina kitabelerinden ve paralardan tanıdığımız en erken yazının gelişmiş halidir. Camilere konulan ya da nüfuzlu evlerde süs olan görkemli Kur'an nüshaları bu yazıyla, hep de parşömen üzerine yazıldı. Sekizinci yüzyıldan itibaren Kufi'nin yeni türleri doğdu; harfler yatay düzlemde genişledi, sonra bitki saplarına, asma filizlerine, çiçeklere dönüştü ve "çiçekli Kufi" denilen, bütün yüzeyi süslemeyle kaplayan bir tarz ortaya çıktı. On ikinci yüzyılda bu asma tezyinatı, yazı yazılan her yüzeyin hâkim unsuru oldu.</p>
+<p class="reveal">İşte burada Pedersen önemli bir noktaya değinir. Resim sanatı İslam'da hiçbir zaman tam olarak kabul edilmediğinden, Müslümanlar sanatsal duyarlılıklarını çizginin şekillendirilmesine yönelttiler. Yazı, bu duyarlılığın sergilenmesi için doğal bir vasattı. Bu yüzden hat, Müslümanlar arasında en itibarlı sanat dalı haline geldi. Pedersen'in deyişiyle, dünyada hiçbir alfabe, Arapça kadar yoğun bir sanatsal emeğin konusu olmamıştır. Süslemeli yazıdan, bağımsız bir süsleme tarzı olan arabesk doğdu. Arabesk bir resmin sıcaklık ve derinliğinden yoksundur, ama hakiki İslam ruhunu yansıttığından, çizginin saf güzelliğini, çarpıcı kavisleri ve ahenkli tekrarları soyut bir biçimde ifade eder. El sanatlarında verdiği bir cevap bu ruhu özetler: Bir kâtip, tavsiye isteyen birine şöyle demiştir: "Bir harfin yazımı için tüm çabanı sarf etmeden diğerine geçmemelisin. Unutma, bir harfi tamamlamadan diğerine geçmek yok!"</p>
+<p class="reveal">Günlük kullanımda ise daha yuvarlak, daha hafif bir yazı tercih edildi: nesih. Kelimenin kökü "çoğaltmak" anlamına gelir, yani bu, kitapların yazısıydı; dokusu uygun olan ilk papirüslere kadar uzanır. Nesih on ikinci yüzyıldan itibaren en yaygın tür oldu ve ondan başka üsluplar türedi: son derece sarmal çizgili divani, kalın ve köşeli rik'a, kalın yuvarlak ve sarmal çizgili sülüs. Memlük Mısır'ında çok yaygın olan sülüs, Kur'an yazımında da tercih edildi; vurgulanacak yerler için kırmızı, harflere parlaklık için altın kullanılırdı. Kuzey Afrika ve İspanya ise kendine özgü "mağribi" yazısını geliştirdi; bu yazı, alfabetik sırada bile, Nabatilerden kalan eski kuzey Sami sırasını takip etmesiyle dikkat çeker.</p>
+<p class="reveal">Şimdi bölümün kahramanlarına, üç büyük hattata gelelim. Bunların hepsi Irak'tan çıktı. Birincisi İbn Mukle'dir; İbnü'n-Nedim'in geç bir çağdaşı, onuncu yüzyılda yaşadı. Sanatını babasından ve dedesi Mukle'den almıştı. Hayatına sıradan bir memur olarak başladı, vezirliğe kadar yükseldi, ama Abbasi idaresinin fırtınalı dünyasında, önemli mevkilerde oturan herkes gibi, müsadereler ve işkencelerle dolu bir hayat yaşadı. Başına gelenlerin büyüklüğü, bir keresinde tam bir milyon dinar, yani on üç milyon altın ceza ödemesinden anlaşılır. Sonunda rakibi yüzünden önce sağ eli kesildi. Anlatıldığına göre eli kesilince kalemini koluna bağlatarak hâlâ yazabildiğini gösterdi; sonra dili de kesildi ve hapiste öldü. Bütün servetini cömertçe dağıtıp her şeyini kaybeden İbn Mukle, en büyük Müslüman hattatlardan biri olarak ölümsüzleşti. İbn Hallikan, onun Kufi yazıyı "şu anda kullanımda olan yazıya" dönüştürdüğünü söyler; yani daha yuvarlak ve hafif yazının hâkim olmasında başlıca pay onundur. Ne yazık ki elinden çıkan hiçbir şey günümüze ulaşmadı; bu yüzden başarısını tam olarak değerlendirecek durumda değiliz.</p>
+<p class="reveal">İkincisi İbnü'l-Bevvab'dır, on birinci yüzyılın başında öldü. Gerçek adı Ali b. Hilal'di, ama "kapıcının oğlu" anlamına gelen lakabıyla tanındı. İlginç olan, onun meslek hayatının evleri süsleyen bir nakkaş olarak başlaması, kitaplara resim çizmekle devam etmesi ve hattatlıkla zirveye ulaşmasıdır; yani giderek daha yüksek sanat formlarına ilerlemişti. Bir süre Şiraz'da Bahaüddevle'nin kütüphanesiyle ilgilendi ve Pedersen burada çok sevdiğim bir hikâye anlatır. İbnü'l-Bevvab bir gün kütüphanede, kenara konmuş bir kitap yığını içinde siyah ciltli bir kitaba rastlar; bunun, İbn Mukle'nin yazdığı otuz ciltlik bir Kur'an'dan bir parça olduğu anlaşılır. Araştırınca yirmi dokuz cilt bulunur, ama bir cilt eksiktir. İbnü'l-Bevvab eksik cildi kendisi yazmayı teklif eder, ama bir şartla: Eğer yeni cilt diğerlerinden ayırt edilemezse bir hil'at ve yüz dinar alacaktır. Kütüphaneden diğer ciltlere benzer kâğıt bulur, eski zamanların süslerini taklit eder, hatta başka bir kitaptan aldığı eski bir kapakla ciltler. Bir yıl sonra Bahaüddevle otuz cildi getirtir, her birini dikkatle inceler, ama hangisinin yeni olduğunu fark edemez ve hepsini İbn Mukle'ye aitmiş gibi saklar. İbnü'l-Bevvab anlaştığı ödülü alamaz, ama kütüphanedeki bütün Çin kâğıtları, ki uzun yıllar yetecek kadardır, isteği üzerine ona verilir. Bu hikâye hem İbnü'l-Bevvab'ın ustalığını gösterir, hem de hat eserlerine duyulan ilginin sahteciliği nasıl teşvik ettiğini. Nitekim Yakut, bir hattatın İbnü'l-Bevvab'ın yazısını taklit edip bir kitapçıya verdiğini, kitapçının da onu gerçek diye sattığını anlatır.</p>
+<p class="reveal">Üçüncüsü ve sonuncusu, Cemaleddin Yakut el-Musta'sımi'dir. Son Abbasi halifesi Musta'sım tarafından delikanlılık çağında köle olarak satın alınmış, sonra edebiyat ve hat sahalarında eğitilmişti. Öyle çalışkandı ki Kur'an'ı bin bir kez yazdığı söylenirdi, oysa tek bir Kur'an'ı yazmak bile insan hayatından uzunca bir zaman alırdı. Yöntemlerinden biri, kamış kalemi özel bir meyille kesmesiydi. Bağdat'ın 1258'de Moğollar tarafından düşürülmesi ve halifenin öldürülmesinden sonra uzun yıllar yaşadı ve 1298'de aynı şehirde öldü.</p>
+<p class="reveal">Pedersen, ilerleyen yüzyıllarda kitap çoğaltma sanatının, özellikle Türk ve İranlı hattatlar sayesinde Doğu'da yeniden canlandığını söyler. Müslüman hükümdarlar hat sanatına da ilgi duymuş, çoğunlukla kendileri de hattatlık yapmıştır; Timuriler döneminde Semerkand ve Herat birer kültür merkezi oldu. Pedersen bölümü güzel bir tespitle bitirir: Hat sanatı ölmedi. Çünkü bu sanat, kutsal kitaba yakışır bir estetikle Kur'an nüshaları üretmeyi daima en yüce gaye edindiğinden, hem güzellikten haz alınmasını sağlıyor hem de dindarca bir hayat tarzını destekliyordu. Halep'te yaşamış bir alim, her Ramazan'da dünya işlerini bırakıp bir camiye çekilir ve bütün vaktini, İbnü'l-Bevvab'ın üslubuna göre bir iki Kur'an nüshası yazmaya ayırırdı; bitince de onu bir akrabasına hediye ederdi. Üstelik bu zahidane çalışmada kullandığı kalemlerle, yüksek ateşe ve doğum sancılarına karşı muska yazardı ve bu muskaların bereketine inanılırdı. İşte hattatlara İslam'da bu benzersiz değeri kazandıran şey, yaptıkları işe belli belirsiz karışan bu kutsiyet pırıltılarıdır.</p>
+</div></section>
+<section id="hat" class="feature">
+  <div class="feature__head reveal"><p class="feature__eyebrow">Altıncı Bölümden</p>
+  <h2 class="feature__title">Dört Kalem</h2>
+  <p class="feature__lede">Aynı kelime — كِتاب, “kitap” — dört büyük yazı üslubunda. Bir kaleme dokunun, harf değişsin.</p></div>
+  <div class="plate reveal hat" data-pickgroup data-hover>
+    <div class="hat-stage"><span class="hat-word" data-display dir="rtl">كِتاب</span></div>
+    <div class="tab-row">
+      <button class="pick tab" data-font="'Reem Kufi'" data-title="Kûfî" data-body="En eski yazı: köşeli, anıtsal, ölçülü. Erken Kur’anlar ve taş kitabeler bununla yazıldı; süslemeye de en uygun olan oydu.">Kûfî</button>
+      <button class="pick tab" data-font="'Amiri'" data-title="Nesih" data-body="Yuvarlak, okunaklı, hızlı: kitap istinsahının ana yazısı. İbn Mukle’nin kurala bağladığı, asırlarca kitapların gövdesini taşıyan kalem.">Nesih</button>
+      <button class="pick tab" data-font="'Aref Ruqaa'" data-title="Sülüs" data-body="Büyük, gösterişli, törensel: başlıkların ve levhaların yazısı. Hattın en ihtişamlı kalemi sayılır.">Sülüs</button>
+      <button class="pick tab" data-font="'Lateef'" data-title="Mağribî" data-body="Endülüs ve Kuzey Afrika’nın kendine has üslubu: geniş, dairesel kavisler, doğudakinden açıkça farklı bir tat.">Mağribî</button>
+    </div>
+    <div class="hat-detail pg-detail" data-detail><h4 data-slot="title"></h4><p data-slot="body"></p></div>
+  </div>
+  <div class="muqla reveal">
+    <svg class="muqla-svg" viewBox="0 0 230 180" aria-hidden="true">
+      <line class="mq-alif" x1="60" y1="22" x2="60" y2="152"/>
+      <rect class="mq-dot" x="84" y="22" width="12" height="12" transform="rotate(45 90 28)"/>
+      <rect class="mq-dot" x="84" y="52" width="12" height="12" transform="rotate(45 90 58)"/>
+      <rect class="mq-dot" x="84" y="82" width="12" height="12" transform="rotate(45 90 88)"/>
+      <rect class="mq-dot" x="84" y="112" width="12" height="12" transform="rotate(45 90 118)"/>
+      <rect class="mq-dot" x="84" y="142" width="12" height="12" transform="rotate(45 90 148)"/>
+      <circle class="mq-circle" cx="158" cy="87" r="65"/>
+    </svg>
+    <div class="muqla-txt"><h4>İbn Mukle’nin ölçüsü</h4>
+      <p>Hattı bir geometriye bağladı: <em>elif</em> harfinin boyu, baklava biçimli noktalarla ölçülür; her harf, bu noktalara ve elifin çapıyla çizilen daireye göre oranlanır. Yazı, böylece bir mimari kazandı.</p>
+      <p class="masters">Üç büyük usta: <b>İbn Mukle</b> (öl. 940) → <b>İbnü’l-Bevvâb</b> (öl. ~1022) → <b>Yâkut el-Musta‘sımî</b> (öl. 1298)</p>
+    </div>
+  </div>
+</section>
+<section id="bolum-7" class="chapter">
+<header class="chapter__head reveal">
+<div class="chapter__marker"><span class="chapter__numeral">VII</span></div>
+<p class="chapter__eyebrow">Yedinci Bölüm</p>
+<h2 class="chapter__title">Kitap Resimleme</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">Ş</span>imdi kitabın en hassas ve aynı zamanda en eskimiş bölümüne geliyoruz. Bu yüzden buraya en çok modern not ekleyeceğim. Ama önce Pedersen'in anlattıklarını dinleyelim.</p>
+<p class="reveal">Pedersen, hat ile resim arasında köklü bir fark olduğunu söyler. Hat, kutsal kitaba duyulan saygıdan doğmuş, bizzat Müslümanların oluşturduğu, edebiyatla uyum içinde gelişen bir sanattı ve altın çağını dokuzuncu ile on üçüncü yüzyıllar arasında yaşadı. Sadece kitapta değil, mimari, seramik, maden işçiliği, ahşap oymacılığı ve cam işçiliğinde de kullanıldı. Resim ise Müslümanların bulduğu bir sanat değildi; aksine İslam'ın kınadığı bir şeydi. Buna rağmen bir İslam resim sanatı yine de var oldu. Bunun iki sebebi vardı: İslam'ın içinde geliştiği Bizans ve Fars kültürlerinin zengin resim geleneği, bir de insanın dünyayı temsili biçimlerde görme isteğini İslam'ın bastıramaması. Ama hattan farklı olarak resim, en görkemli günlerini İslam kültürünün gerilemeye başladığı dönemde yaşadı ve Kur'an'a olan mesafesini daima korudu.</p>
+<p class="reveal">Aslında Kur'an'da mutlak bir resim yasağı yoktur. Yasak, daha çok Hz. Peygamber'e atfedilen hadis koleksiyonlarından gelir. Bunlarda resim yapana lanet edilir, meleklerin içinde resim bulunan eve girmeyeceği söylenir; kıyamet günü en şiddetli cezaya resim yapan çarptırılacaktır, çünkü ondan çizdiği suretlere can vermesi istenecek, yapamayınca da haddini bilmeyerek yaratıcıyı taklide kalktığı için gazaba uğrayacaktır. Pedersen, bu ifadelerin bizzat Peygamber'e ait olmasının pek muhtemel olmadığını, hatta onun gerçekten bir resim gördüğünün bile şüpheli olduğunu söyler; bunların büyük ölçüde, sonraki yüzyılların entelektüel çatışmalarında bir silah olarak zamanla oluşturulduğunu belirtir. Kur'an'daki yüksek tonlu beyanların ise Hristiyanların kutsal saydığı resimlerden kaynaklandığında şüphe yoktur. Ama bu düşünce, sanatçının yaratıcılığını Tek Yaratıcı'nın izzetini ihlal olarak da sunar; işte bu, Müslümanların somut resim yerine soyut sanatı tercih etmesinin başlıca etkenidir. Yine de bu düşünce tutarlı biçimde korunmamıştır; bir görüşe göre yasak yalnızca ruh taşıyan varlıklar içindir, bir başkasına göre üstüne oturulan minder ve yastıklardaki resimlerde sakınca yoktur. Demek ki bir resme sahip olunduysa ve ona değer verilmediğini gösterecek biçimde, mesela üstüne basılarak kullanılıyorsa, göz yumulabiliyordu.</p>
+<p class="reveal">Pedersen'e göre İslami resim sanatı esasen minyatürle sınırlıdır. Erken örnekler Mısır'daki birkaç papirüs ve kâğıt parçası üzerindeki resimlerdir; dokuzuncu ve onuncu yüzyıllardan kalma bu parçalarda sayısız dalı olan bir ağaç, canlı duran bir kuş, eğlenen bir erkek ve kadın, hatta kasları abartılı bir köpek görülür; o erkek ve kadın resmi, cinsel unsur içeren mevcut en eski Arap çalışmasıdır. Halife Velid'in 700 dolaylarında, Ölü Deniz'in doğusunda dekore ettirdiği sarayın duvarlarını insan figürleri içeren muazzam resimler süslüyordu. Bağdat ya da Irak ekolüne ait minyatürlü yazmalar on ikinci ve on üçüncü yüzyıldan günümüze ulaşmıştır; tıp ve astronomi risaleleri, Hindistan kaynaklı "Kelile ve Dimne" fablları, ve Hariri'nin "Makamat"ının resimli nüshaları. Hariri'nin bir maceraperestin başından geçenleri anlattığı kitabında, çeşitli halk tabakalarından insanların yaşam tarzına dair çok sayıda tasvir bulunur ve bunlar kitap çizerlerine zengin malzeme sağlamıştı.</p>
+<p class="reveal">Ama minyatür en görkemli günlerini İran'da yaşadı. Pedersen, Maniheistlerin İran minyatür tarihine büyük etki yaptığını anlatır. Kurucuları "ressam Mani", İran'da ün yapmıştı; müntesipleri kitaplarda resme sıkça başvururdu. Mani'nin portresi ve on dört çuval kitabı 923'te Bağdat'ta yakıldığında, küllerinin içinde altın ve gümüş kalıntıları bulunmuştu. Moğolların gelişi yeni unsurlar getirdi. Bu savaşçılar Bağdat'ı ele geçirip halifeyi bütün ailesiyle idam ederek tahribatı son haddine vardırmış, dünyanın merkez şehrini bir anda taşra kasabasına çevirmişti; ama ilginçtir, ilerleyen yıllarda mimari, el sanatları ve kitap telifindeki canlılık da yine Moğol hanedanı sayesinde oldu. Çin sanatından alınan ilhamla minyatürlere Çin ejderhaları, gerçeküstü kanatlı kuşlar, dalgalı bulut şeritleri ve çekik gözlü, dolgun yüzlü figürler girdi. Kutsal figürler artık yuvarlak hale yerine, Çin ve Orta Asya üslubunda olduğu gibi, alev halkasıyla vurgulanmaya başlandı.</p>
+<p class="reveal">Timur ve halefleri döneminde Semerkand ve Herat birer sanat merkezi oldu. Timur'un oğlu Şahruh Herat'ı başkent yaptı; onun zamanında Çin etkisi arttı. Şahruh'un oğlu Baysungur, Herat'ta kırk sanatçının, hattatların ve ressamların çalıştığı bir kütüphane kurdu; kendisi de hattat ve ressamdı ve Firdevsi'nin Şehname'sinin ünlü bir nüshası onun döneminde hazırlandı. Bu çalışmalar sayesinde doğan özgün İran tarzı, gelişen millî hissiyatın önemli bir unsuru oldu. Ve İran tarzının en estetik zirvesi, başarılı fırça işleri, çizgilerinin zarafeti ve yumuşak renkleriyle öne çıkan büyük usta Behzat'ın çalışmalarıyla geldi; on beşinci yüzyılın sonunda yaşayan Behzat, çeşitli hükümdarların hizmetinde bulundu, savaş sahnelerinin yanı sıra cami inşası gibi barışçıl faaliyetleri ve çiçeklenmiş bahçeleri tasvir etmeyi severdi. Bu gelenek Hindistan'da, Timur'un torunları olan Babür hanedanı döneminde yeni bir biçim aldı; özellikle Ekber Şah'ın kitaba ve minyatüre özel ilgisi vardı, yirmi dört bin ciltlik bir kütüphanesi ve sarayında yüzden fazla ressamı olduğu söylenir.</p>
+<aside class="note reveal"><span class="note__tag">Modern Not</span><p>Şimdi araya kapsamlı bir modern not ekleyelim, çünkü bu bölüm Pedersen'in en zayıf kaldığı yerdir ve kitabın İngilizce editörü Robert Hillenbrand bile sayfa altlarına düştüğü çok sayıda notla onun tespitlerini düzeltmek zorunda kalmıştır. Pedersen sanat tarihçisi değildi; kendisi de bunu açıkça kabul ediyordu. 1946'da minyatür sanatı üzerine sınırlı kaynaklarla yazıyordu. Oysa eserin yayımından bu yana İslam resim sanatı üzerine devasa bir literatür birikti. Richard Ettinghausen'in "Arap Resmi", İran resmi üzerine Stchoukine'in dört ciltlik dev çalışması, Memlük resmi üzerine yapılan araştırmalar, Pedersen'in tablosunu büyük ölçüde aştı. Birkaç somut örnek vereyim. Pedersen, Osmanlı Türklerinin doğudaki akrabalarının sanat zevkinden yoksun olduğunu ve resme aşırı düşman olduğunu söyler. Bu yargı bugün doğru kabul edilmez. Çünkü İslam sanatının en ünlü ve en yaygın dinî minyatürlü eserlerinden biri, tam da on yedinci yüzyıla ait bir Osmanlı çalışması olan "Siyer-i Nebi"dir; Hz. Peygamber'in hayatını tasvir eden muhteşem bir eserdir. Benzer şekilde Pedersen, Selahaddin'in Mısır'da resmi yok ettiğini söyler, ama bu da hatalıdır. Hillenbrand, Pedersen'in pek çok ayrıntısını, mesela minyatürlerde hâlenin kullanımına, Çin etkisinin niteliğine, hatta belirli yazmaların hangi şehre ait olduğuna dair tespitlerini de düzeltir. Kısacası bu bölümü dinlerken, onun genel çerçevesini değil, anlattığı tek tek hikâyeleri ve atmosferi alın; ayrıntıların çoğu modern sanat tarihiyle güncellenmiştir. Şimdi Pedersen'e geri dönelim.</p></aside>
+<p class="reveal">Pedersen bölümü, kendi döneminin yaygın bir kanaatiyle bitirir. Ona göre Osmanlıların resme takındığı olumsuz tavır, eski resimli yazmaların hoyratça muamele görmesinde, insan başlarına kâğıt yapıştırılmasında ya da resimlerin kesilmesinde pay sahibiydi ve modern zamanlarda bu kadim sanatın ihyası için bir adım atılmamıştı. Ama az önce söylediğim gibi, bu son hükümlerin önemli bir kısmı bugünkü bilgiyle düzeltilmek durumundadır.</p>
+</div></section>
+<section id="minyatur" class="feature">
+  <div class="feature__head reveal"><p class="feature__eyebrow">Yedinci Bölümden</p>
+  <h2 class="feature__title">Minyatürün Okulları</h2>
+  <p class="feature__lede">Kitap resmi, yüzyıllar içinde başlı başına bir sanat oldu. Bir okula dokunup üslubunu tanıyın.</p></div>
+  <div class="plate reveal miny" data-pickgroup>
+    <svg class="miny-frame" viewBox="0 0 240 180" aria-hidden="true">
+      <rect class="mf-out" x="10" y="10" width="220" height="160" rx="3"/>
+      <rect class="mf-in" x="22" y="22" width="196" height="136" rx="2"/>
+      <path class="mf-corner" d="M22 46 A24 24 0 0 1 46 22"/><path class="mf-corner" d="M218 46 A24 24 0 0 0 194 22"/>
+      <path class="mf-corner" d="M22 134 A24 24 0 0 0 46 158"/><path class="mf-corner" d="M218 134 A24 24 0 0 1 194 158"/>
+      <circle class="mf-dot" cx="120" cy="90" r="7"/><path class="mf-vine" d="M120 60 q22 30 0 60 q-22 -30 0 -60"/>
+    </svg>
+    <div class="tab-row">
+      <button class="pick tab" data-title="Bağdat okulu" data-body="13. yüzyıl, ilk dönem. Bilimsel ve edebî eserleri — Makâmât, Kelîle ve Dimne — resimleyen sade, anlatımcı bir üslup.">13. yy · Bağdat</button>
+      <button class="pick tab" data-title="Selçuklu" data-body="Anadolu ve İran’da geçiş üslubu: figürler yassı ve durağan, süsleme ve renk güçlü.">Selçuklu</button>
+      <button class="pick tab" data-title="İlhanlı · Tebriz" data-body="14. yüzyıl. Moğol hâkimiyetiyle Çin resim geleneği girer; manzara, derinlik ve hareket önem kazanır.">İlhanlı</button>
+      <button class="pick tab" data-title="Herat · Bihzâd" data-body="15. yüzyıl, Timurlu zirvesi. Bihzâd’la birlikte ince kompozisyon, canlı renk ve kusursuz denge doruğa çıkar.">Herat</button>
+      <button class="pick tab" data-title="Safevî · Tebriz" data-body="16. yüzyıl. Şehnâme’nin görkemli nüshaları; en zengin renk paleti ve en cömert altın kullanımı.">Safevî</button>
+      <button class="pick tab" data-title="Osmanlı" data-body="Belge niteliğinde, tarihî olayları kaydeden gerçekçi ve törensel bir üslup: Matrakçı Nasuh’un şehir tasvirleri, Levnî’nin tek figürleri.">Osmanlı</button>
+    </div>
+    <div class="miny-detail pg-detail" data-detail><h4 data-slot="title"></h4><p data-slot="body"></p></div>
+  </div>
+  <div class="notebox notebox--rubric reveal"><span class="notebox__tag">Bir uyarı</span><p>Bu, Pedersen’in en çok eskiyen bölümüydü. Onun döneminde İslam resmi henüz tam tanınmıyordu; bugün minyatür, kendi başına dev bir sanat tarihi alanıdır.</p></div>
+</section>
+<section id="bolum-8" class="chapter">
+<header class="chapter__head reveal">
+<div class="chapter__marker"><span class="chapter__numeral">VIII</span></div>
+<p class="chapter__eyebrow">Sekizinci Bölüm</p>
+<h2 class="chapter__title">Ciltçilik</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">B</span>ir kitap yazılıp süslendikten sonra korunması gerekirdi; işte ciltçilik bu ihtiyaçtan doğdu.</p>
+<p class="reveal">Papirüs yapraklar saklanacağı zaman uzun çubuklara sarılıp rulo haline getirilirdi. Rulo halinde parşömenler de vardır, ama İslam geleneğinin kadim zamanlarında kitap rulosu kullanıldığına dair elimizde delil yoktur. Heidelberg koleksiyonunda dokuzuncu yüzyıl ortasından kalma, yüz seksen üç santim uzunluğunda Arapça bir kitap rulosu bulunur, ama rulo kitaplar İslam edebiyatında sayıca azdır. İlk dönemlerde yaygın olan biçim, Greko-Romen dünyada da bilinen mushaf, yani kodeksti: sayfaları iki kapak arasında toplanmış kitap. Kâğıdın kullanılmaya başlamasıyla tek doğal kitap biçimi bu oldu. İlginç bir ayrıntı: "mushaf" kelimesi, dinle ilgili pek çok başka kelime gibi, İslam'ın ilk günlerinde Habeş, yani Etiyopya dilinden Arapçaya geçmiştir; nitekim Arapların mushaf kullanımını Habeşlilerden öğrendiğine işaret eden bir rivayet vardır.</p>
+<p class="reveal">İlk Kur'an sayfaları iki ahşap çıta arasında tutuldu; kapak yapımı işte bu basit yöntemden hızla gelişti. Cilt yapımı, bir varrağın da üstesinden gelmesi gereken işlerden biriydi, ama erken bir dönemde ayrı bir uzmanlık haline geldi; daha dokuzuncu yüzyıl başında Me'mun'un kütüphanesinde çalışan ciltçilerin adlarını biliyoruz. Kitap üretiminde zamanla farklı uzmanlıklar doğdu: hattat, çizer, süsleme deseni çizen, tezhipçi, kâğıt kesici ve mücellit, yani ciltçi. İlginçtir, İbnü'n-Nedim'in çağdaşı büyük seyyah Makdisi, kendisinin de maharetli bir ciltçi olduğunu söyler; Yemen'de kaldığı süre içinde emirin ona ciltlenmek üzere bir Kur'an gönderdiğini ve bu iş için büyük bir meblağ olan iki dinar teklif edildiğini anlatır.</p>
+<p class="reveal">Pedersen, bölge bölge ciltçilik geleneklerini anlatır; İran'da bu ilginin kaynağı bir ölçüde Maniheizm mirasıydı. Pedersen güzel bir ayrıntı verir: Hak ile bir olduğunu söyleyip 922'de idam edilen mutasavvıf Hallac'ın bazı talebelerinin, hapsedildiklerinde yanlarında, Çin kâğıdından yapılma, altınla yazılmış, içi saten ve ipekli, kaliteli deri ciltli kitaplar bulunduğu aktarılır. Makrizi ise Kahire'deki Fatımi kütüphanesinin zarif ciltlerinden söz eder; Selahaddin'in fethi sırasında etrafa dağılan bu pahalı ciltler, sonunda Türk askerlerin ayakkabılarına pençe yapılmıştı.</p>
+<p class="reveal">Müslümanlara ait günümüze ulaşmış en eski cilt, deriden değil, sedir ağacındandır; Mısır'ın Tolunoğulları dönemine, yani dokuzuncu yüzyıla aittir ve hâlen Berlin'dedir. Ahşabın üstü fildişi mozaiği, kemik ve farklı renklerde tahta parçalarıyla kaplıdır; kenar boyunca zikzaklar, ortada bir dizi kemer vardır. Zamanla, ilk dönemde tercih edilen deri kaplı ahşabın yerini, kâğıt yaprakların birbirine yapıştırılmasıyla yapılan mukavva aldı.</p>
+<p class="reveal">İslam ciltçiliğinin Avrupa'dan ayrılan kendine has bir özelliği vardır: mikleb denilen, kitabın yan kenarını örten ve ön kapağın altına kıvrılan kanat şeklindeki uzantı. Bu sayede kitabın, üstteki ve alttaki iki kısa kenarı dışında, neredeyse tamamı korunurdu. Süslemeler genellikle ortada bir şemse, yani yuvarlak bir madalyon ve etrafında bordürlerden oluşurdu; dikdörtgenlerin içi geometrik desenlerle, bazen tezyinatlı bir Kur'an ayetiyle doldurulurdu. Motifler soğuk baskı kalıplarıyla çıkarılır, kimi kısımlar yaldızlanır, kimi yerlere mavi ipek yerleştirilirdi. Kuzey Afrika ve Mağrib ciltleri, Mısır tarzına sıkıca bağlıydı, yalnızca yaldızlamayı daha az kullanırdı.</p>
+<p class="reveal">Timur ve halefleri döneminde, minyatürdeki gelişme ciltçiliğe de yansıdı. Bu dönemden olağanüstü lüks ciltler kaldı; 1435'te Şahruh için yapılan bir cilt, yarım milyonun üzerinde soğuk baskı ve altın varak işlemesi içeriyordu; hesaba göre, bunu yapan kişinin ömründen birkaç yıl harcamış olması gerekiyordu. Herat ekolünün minyatüre getirdiği yenilikler cilt süslemelerini de etkiledi; Çin tarzındaki ağaçlı ve hayvanlı manzaralar, sema şeritleri, hem soğuk baskılı hem yaldızlı ciltlerde belirdi. Sonra İran'a Çin'den yeni bir teknik geldi: lake cilt. Mukavva, üzerine çok sayıda şeffaf vernik tabakası sürülen kireç taşıyla kaplanır, alttaki tabaka sulu boyayla, üstteki ise altın, gümüş ve sedef tozuyla boyanırdı. Lake cilt özellikle Safeviler döneminde İran'da yaygınlaştı ve on dokuzuncu yüzyıla kadar sürdü; bu sanatın bir kolu da Türkiye'de gelişti, ama Pedersen'e göre İranlı ustaların Türk çırakları, hocalarının estetik zevkinden yoksundu.</p>
+<p class="reveal">Pedersen bölümü hüzünlü bir notla bitirir: Yüzyıllar boyunca getirilen bütün yeniliklere rağmen kitap ciltleme biçimi esasen aynı kaldı; mikleb hâlâ kullanılıyor, ortadaki şemse motifi yakın zamana dek korundu. Ama bütün bunların lüks ciltler olduğu unutulmamalı; günlük kitaplarda bu masraflı süslemeler tabii ki bulunmazdı. Ve günümüzde ciltçilik de diğer İslam el sanatlarının uğradığı akıbete uğramış; eski ihtişamlı günlerden geriye yalnızca kırıntılar kalmıştır.</p>
+</div></section>
+<section id="ciltcilik" class="feature"><div class="feature__head reveal"><p class="feature__eyebrow">Sekizinci Bölümden</p><h2 class="feature__title">Bir Cildin Anatomisi</h2><p class="feature__lede">Yazılıp süslenen kitap korunmalıydı. İslam cildinin kendine özgü dili: şemse, köşebent ve o ünlü kanat — mikleb.</p></div><div class="plate reveal"><div class="bind-layout" data-pickgroup data-hover><div class="bind-figure"><svg class="bind-svg" viewBox="0 0 560 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bir İslam cildinin bölümleri">
+  <rect class="bind-cover" x="180" y="70" width="300" height="420" rx="5"/>
+  <g data-hot="bordur"><rect class="bind-rule" x="196" y="86" width="268" height="388" rx="2"/><rect class="bind-rule" x="204" y="94" width="252" height="372" rx="2"/></g>
+  <g data-hot="kosebent"><path class="bind-fill" d="M204 140 A46 46 0 0 1 250 94 L204 94 Z"/><path class="bind-fill" d="M456 140 A46 46 0 0 0 410 94 L456 94 Z"/><path class="bind-fill" d="M204 420 A46 46 0 0 0 250 466 L204 466 Z"/><path class="bind-fill" d="M456 420 A46 46 0 0 1 410 466 L456 466 Z"/></g>
+  <g data-hot="semse"><ellipse class="bind-fill" cx="330" cy="280" rx="48" ry="84"/><ellipse class="bind-gold" cx="330" cy="280" rx="34" ry="66"/><circle class="bind-gold" cx="330" cy="280" r="7"/></g>
+  <g data-hot="salbek"><path class="bind-fill" d="M330 188 q12 8 0 22 q-12 -14 0 -22 Z"/><path class="bind-fill" d="M330 372 q12 -8 0 -22 q-12 14 0 22 Z"/></g>
+  <g data-hot="mikleb"><rect class="bind-hinge" x="162" y="70" width="18" height="420"/><path class="bind-cover" d="M162 150 L70 150 L30 280 L70 410 L162 410 Z"/><ellipse class="bind-fill" cx="96" cy="280" rx="24" ry="44"/></g>
+</svg></div><div class="bind-side">
+  <div class="bind-legend">
+    <button class="pick" data-part="semse" data-title="Şemse" data-body="Cildin merkezindeki badem biçimli madalyon; çoğu zaman yaldızlı, en görkemli süsleme burada toplanır.">Şemse</button>
+    <button class="pick" data-part="kosebent" data-title="Köşebent" data-body="Dört köşeye yerleştirilen çeyrek madalyonlar; şemseyle aynı dili konuşur, çerçeveyi tamamlar.">Köşebent</button>
+    <button class="pick" data-part="bordur" data-title="Bordür" data-body="Kapağı çevreleyen, içe içe geçmiş cetvel çerçeveleri; deseni sınırlar, kompozisyonu toparlar.">Bordür</button>
+    <button class="pick" data-part="salbek" data-title="Salbek" data-body="Şemsenin altında ve üstünde yer alan küçük sarkıtlar; madalyonu eksene bağlar.">Salbek</button>
+    <button class="pick" data-part="mikleb" data-title="Mikleb" data-body="İslam cildine özgü kanat: kitabın yan kenarını örtüp ön kapağın altına kıvrılır, sayfaları korur.">Mikleb</button>
+  </div>
+  <div class="bind-detail pg-detail" data-detail><h4 data-slot="title"></h4><p data-slot="body"></p></div>
+</div></div><p class="bind-cap">Tipik bir Memlük / İran cildi — bir parçaya dokunun, vurgulansın</p></div><div class="reveal"><h3 class="sub-h">Cilt türleri</h3><div class="typecards"><div class="typecard"><h4>Deri cilt</h4><p>En sık tercih edilen tür; üzeri soğuk baskı kalıplarıyla bezenir, kimi yerleri yaldızlanırdı.</p></div><div class="typecard"><h4>Lake cilt</h4><p>Çin’den gelen teknik: mukavva şeffaf vernik katlarıyla kaplanıp altın ve sedef tozuyla boyanır.</p></div><div class="typecard"><h4>Sedir cilt</h4><p>Günümüze ulaşan en eski Müslüman cildi: Tolunoğulları’ndan, fildişi mozaikli ahşap (9. yüzyıl).</p></div><div class="typecard"><h4>Mikleb</h4><p>İslam cildine özgü kanat: kitabın yan kenarını örtüp ön kapağın altına kıvrılır, neredeyse tümünü korur.</p></div></div></div><div class="reveal"><h3 class="sub-h">Bir kitabı kaç usta yapardı</h3><div class="roles"><div class="role"><span class="role__n">Hattat</span><span class="role__d">metni yazar</span></div><span class="role__arr">→</span><div class="role"><span class="role__n">Müzehhip</span><span class="role__d">tezhip &amp; bezeme</span></div><span class="role__arr">→</span><div class="role"><span class="role__n">Cetvelkeş</span><span class="role__d">cetvelleri çeker</span></div><span class="role__arr">→</span><div class="role"><span class="role__n">Mücellit</span><span class="role__d">ciltler</span></div></div></div></section>
+<section id="bolum-9" class="chapter">
+<header class="chapter__head reveal">
+<div class="chapter__marker"><span class="chapter__numeral">IX</span></div>
+<p class="chapter__eyebrow">Dokuzuncu Bölüm</p>
+<h2 class="chapter__title">Kütüphaneler</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">B</span>u bölüm, Ortaçağ İslam dünyasının en görkemli kurumlarını anlatır ve bir medeniyetin kitaba ne kadar değer verdiğini gösterir.</p>
+<p class="reveal">Pedersen, dönemin kaynaklarına dayanarak İslam diyarında üç büyük kütüphaneden söz eder: Bağdat'taki Abbasi kütüphanesi, Kahire'deki Fatımi kütüphanesi ve Kurtuba'daki Endülüs Emevileri kütüphanesi. Ama hemen ekler: Bu kütüphanelerin ortaya çıkması, büyük ölçüde varlıklı insanların kitaba duyduğu yakın ilgiden kaynaklanıyordu. Kitap telifi öyle bir itibar görüyordu ki, imkânı olanın bu faaliyete bir şekilde katılması doğal karşılanırdı.</p>
+<p class="reveal">Bağdat'taki kütüphane, halife Me'mun'un kurduğu Beytü'l-Hikme, yani Hikmet Evi ile birlikte anılır; belki babası Harun Reşid daha erken bir tarihte kurmuştu. Buranın öncelikli görevi, "kadim ilimleri", yani Helenistik felsefe ve doğa bilimlerini Yunancadan Arapçaya çevirmekti. İbnü'n-Nedim hoş bir ayrıntı aktarır: Me'mun rüyasında, açık tenli, geniş alınlı, saygı uyandıran bir adam görmüş; bu kişi Aristo'ymuş ve rüyada onunla geçen konuşma, Me'mun'a Yunan eserlerini çevirtme fikrini ilham etmiş. Bunun üzerine Bizans imparatoruyla yazışıp oraya adamlar göndermiş, onlar da çevrilecek Yunan kitaplarıyla dönmüş. Aslında tercüme kütüphanesi kuran ilk kişi Me'mun değildi; Emevi şehzadesi Halid b. Yezid, hilafet makamına oturamamanın hayal kırıklığını bu şekilde hafifletmeye çalışmıştı. Tercüme işi son derece sistemliydi: önce bir mütercim çevirir, sonra bir grup alim metni denetler, gerekirse danışman editörler düzeltir ve ilave yapardı.</p>
+<p class="reveal">Ama kütüphanelerin en göz alıcısı Kahire'deydi. Fatımiler, Hz. Peygamber'in kızı Fatıma'nın torunları olduklarını ileri süren Şii bir hanedandı; önce Kuzey Afrika'da, sonra Mısır'da imparatorluk kurdular ve yepyeni bir Kahire ile ünlü Ezher'i inşa ettiler. Saray kütüphaneleri öyle zenginleşti ki, halife Aziz ilk Arap dilcilerinden Halil'in sözlüğünü istediğinde, kütüphane görevlisi onun tam otuz bir nüshasını getirebiliyordu; biri bizzat yazarın elinden çıkmıştı. Yine Aziz, Taberi'nin tarihinin bir nüshasını, yirmiden fazla nüshası olduğu halde yüz dinara almıştı. Sarayda kırk oda dolusu kitap vardı; yalnızca "kadim ilimler", on sekiz bin kitapla temsil ediliyordu. Halife Hakim ise yeni bir uygulama başlattı: herkese açık bir akademi, bir Daru'l-ilm kurdu. Burada kitapların yanında kâğıt, kalem ve mürekkep de bulunur; isteyen gelir okur, kopya çıkarır, eğitim görürdü. Müdürler, yardımcılar ve ulaklar sabit maaşla çalışır, alimlere de çalışmaları için ücret ödenirdi. Pedersen bu akademinin yıllık bütçesini, iki yüz elli yedi dinarlık bütçeyi kalem kalem aktarır: halılar için on dinar, istinsah kâğıdı için doksan dinar, kütüphane sorumlusu için kırk sekiz dinar, su için on iki dinar, hizmetliler, kâğıt, mürekkep, hatta kilim tamiri ve kayıp sayfaların yerine konması için ayrı meblağlar. Pedersen, bu bütçenin temel kitapların alımı için bile düşük olduğunu söyler, çünkü tek bir Taberi tarihi yüz dinar tutuyordu.</p>
+<p class="reveal">Bu muhteşem kütüphanelerin sonu çoğu zaman trajik oldu. Kahire'deki Fatımi kütüphanesi, on birinci yüzyılda, zayıf düşen halifenin elinden iktidarı alan paralı Türk askerlerinin yağmasına uğradı; askerler alacaklarına karşılık kitaplara el koydu. Kitap yüklü yirmi beş devenin bir vezirin konağına getirildiği bizzat görülmüştü; uzmanlara göre yüz bin dinardan fazla eden kitaplar, beş bin dinara satılmıştı. Yağmada kitaplar dağıldı, kimi yakıldı, kimi suya atıldı, pahalı ciltler asker ayakkabılarına pençe yapıldı. Iskartaya çıkarılan kitaplar, rüzgârın aralarını toprakla doldurmasıyla küçük bir tepe oluşturdu ve oraya "kitap tepesi" dendi. Selahaddin Fatımi hâkimiyetine son verdiğinde, Şii etkisindeki akademi kapatıldı ve kütüphane elden çıkarıldı. Pedersen, kitapların müzayedede nasıl satıldığına dair Ebu Şame'den hoş bir hile anlatır. Ebu Şame, elde etmek istediği kitapları açık artırmadan önce seçip ciltlerini yırtar ve bir varilin içine atarmış; döküntü izlenimi veren bu kitapların açık artırmada kimse yüzüne bakmaz, ertesi gün de onları küçük bir meblağa satın alırmış. Ama sonuçta bu kitaplar hayırlı işe yaramış; çünkü Selahaddin'in alim veziri Kadı Fazıl, yüz bin cilt kitabını kurduğu medreseye bağışlamıştı. Ne var ki 1296'daki büyük kıtlıkta o kitaplar gerçekten kaybolmuş, çünkü öğrenciler karınlarını doyurmak için onları satmışlardı.</p>
+<p class="reveal">Kurtuba'da, İslam'ın alim ve kitapsever hükümdarları arasında seçkin bir yeri olan İkinci Hakem vardı. Endülüs Emevileri, en büyük gelişimini onun döneminde kaydeden bir kütüphane kurdular. Halife alimleri etrafında topladı, Kurtuba'nın büyük mescidi bir ilim merkezi oldu; saray kütüphanesini hadım bir kütüphaneci yönetiyor, her vilayette satın alma ve istinsah yoluyla kitap toplayan mümessiller çalışıyordu. İbn Hazm, bu kütüphanenin sadece kitap kataloğunun, her biri yirmi sayfalık kırk dört deste tuttuğunu kaydeder; yani katalog bile başlı başına bir kitaptı. Ama bu ihtişam, İkinci Hakem'in oğlu döneminde söndü. Bütün gücü elinde tutan lider Mansur, Sünni alimlerin gönlünü hoş tutmak için, onlara kütüphanedeki beğenmedikleri kitapları, yani felsefe ve astronomi kitaplarını, "kadim ilimler" literatürünü kaldırma ve yakma izni verdi.</p>
+<p class="reveal">Pedersen, ünlü filozof İbn Sina'nın gençliğinden de bir sahne aktarır. İbn Sina, Buhara'daki Samani hükümdarı Nuh'un doktorluğunu yaparken, onun kütüphanesini kullanma izni ister. Orada Arap dili, şiir, ahlak gibi farklı sahalara ait eserlerin ayrı ayrı odalarda düzenlendiği çok sayıda kitap bulur; "kadim ilimler" kataloğunu incelerken, adını çok az kişinin bildiği ve başka hiçbir yerde karşılaşmadığı kitaplara rastlar. Bir başka unutulmaz tasvir, Büveyhi hükümdarı Adudüddevle'nin Şiraz'daki kütüphanesidir. Seyyah Makdisi 985'te orayı bahçeler, göller ve su yollarıyla çevrili bir binalar kompleksi olarak anlatır; iki katlı, kubbeli binalarda yöneticinin ifadesine göre üç yüz altmış oda vardı. Yeni kitapların rafları, hemen yanında depoları olan geniş kemerli odalardaydı; her bölümün kataloğu ayrı bir rafa konmuştu, dolaplar insan boyundaydı, kapılar süslüydü. Bazı odalar, duvar halılarının hareket ettirilmesi ya da odayı saran borulardan su geçirilmesiyle serin tutuluyordu. Kütüphanenin tanzimi Makdisi'yi öyle etkilemişti ki, böyle bir düzenin ancak cennette yapılabileceğini düşünmüştü.</p>
+<p class="reveal">Pedersen, kütüphanenin İslam toplumundaki hukuki konumuna da değinir. Bir kütüphane vakıf olarak kurulduğunda, kişisel mülk olmaktan çıkar, topluma açık bağımsız bir statü kazanırdı. Camiler en baştan bu statüye sahip olduğundan, insanlar kitap koleksiyonlarını camilere bağışlardı; böylece her büyük cami zamanla halka açık bir kütüphane haline gelirdi. Sünniliğin yükselişiyle birlikte medrese denilen yeni bir okul türü doğdu; kütüphanesi olan, dışarıdan gelen öğrencilere maddi yardım yapan bir eğitim yuvasıydı ve odağında Sünniliğin temelini oluşturan alanlar vardı: Kur'an, hadis ve fıkıh. Selçuklu veziri ve Siyasetname'nin yazarı Nizamülmülk, Doğu'nun farklı şehirlerinde kendi adını taşıyan büyük medreseler kurdu; en görkemlisi Bağdat'taki Nizamiye'ydi.</p>
+<p class="reveal">Ama Pedersen burada düşündürücü bir gözlem yapar. Bir zamanlar Müslümanlara son derece olgun bir hayat sunan derinlikli entelektüel münazaralar, zamanla, İslam'ın özünden uzaklaştıracak her şeye karşı şiddetli bir korku uyandırdı. Önceleri sadece sapkın gruplara duyulan husumet, artık Helenistik felsefe ve doğa bilimlerine karşı da hissedildi; çünkü bunlar talebeyi yanlış yola sürükleyebilirdi ve her halükarda Müslümanların daralmış ilgi sahasının dışında kalıyordu. Bunun kütüphaneler üzerinde belirgin yansımaları oldu: yeni cami ve medrese kütüphanelerinde "kadim ilimler" artık temsil edilmiyordu. Pedersen, 1500 dolaylarında Kahire'yi gezen seyyah Leo Africanus'un, şehrin gerekli her donanıma sahip araştırma kurumlarıyla dolu olduğunu, ama kimsenin onları kullanmadığını yazdığını aktarır. On dokuzuncu yüzyılda Kahire'de yaşayan Lane'in zamanında bile, camilerde büyük kütüphaneler hâlâ vardı, ama kitapların çoğu ihmal edilmiş, hatta onları korumakla yükümlü kişilerin çıkarları uğruna kaybolmuştu.</p>
+<p class="reveal">Bölümün sonunda Pedersen, kaybın boyutunu göstermek için çarpıcı bir örnek verir. Taberi'nin dünya tarihinin Avrupa'da, on dokuzuncu yüzyılda, on üç cilt halinde basılması gerektiğinde, eserin tam bir nüshası ancak Avrupa ve Doğu kütüphanelerindeki dağınık parçaların birleştirilmesiyle oluşturulabildi. Hatta boşluklar, Taberi'den alıntı yapan başka tarihçilerin eserlerinden dolduruldu; Mekke ve Medine'de eserin tek bir sayfası bile yoktu. Bir zamanlar büyük kütüphanelerin çok sayıda nüshasını barındırdığı, hiçbir önemli kütüphaneden eksik olmayan bir eserin durumu, işte buydu. Pedersen umutla ekler: San'a gibi, Avrupalıların çok az ulaşabildiği bölgelerden her zaman bilinmeyen yazmaların çıkması muhtemeldir. Bu sözleri, az sonra göreceğimiz gibi, gerçekten kehanet çıkacaktı.</p>
+</div></section>
+<section id="kutuphaneler" class="feature"><div class="feature__head reveal"><p class="feature__eyebrow">Dokuzuncu Bölümden</p><h2 class="feature__title">İlim Şehirleri</h2><p class="feature__lede">Bağdat'tan Kurtuba'ya, Şiraz'dan Buhara'ya: bir medeniyetin kitaba verdiği değerin haritası.</p></div><div class="plate reveal"><div id="map-lib" class="leafmap"></div><p class="map-cap">Suluboya harita — ilim şehirleri. Her şehre dokunup kütüphanesini görün.</p></div><div class="notebox reveal"><span class="notebox__tag">Cennet gibi</span><p>Seyyah Makdisi, Şiraz'da Adudüddevle'nin kütüphanesini bahçeler, göller ve su yollarıyla çevrili anlatır; öyle düzenliydi ki böyle bir tertibin ancak cennette yapılabileceğini düşünmüştü.</p></div><div class="notebox notebox--rubric reveal"><span class="notebox__tag">Kayıp</span><p>Bir zamanlar her büyük kütüphanede bulunan Taberi'nin dünya tarihinin, on dokuzuncu yüzyılda Mekke ve Medine'de tek bir sayfası bile kalmamıştı; tam metin ancak dağınık parçaların birleştirilmesiyle toparlanabildi.</p></div></section>
+<section id="bolum-10" class="chapter">
+<header class="chapter__head reveal">
+<div class="chapter__marker"><span class="chapter__numeral">X</span></div>
+<p class="chapter__eyebrow">Onuncu Bölüm</p>
+<h2 class="chapter__title">Matbu Kitaplar</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">S</span>on bölüm, elle yazma çağından matbaa çağına geçişi anlatır ve bu geçişin İslam dünyasında neden bu kadar geç ve gönülsüz olduğunu açıklar.</p>
+<p class="reveal">Pedersen'in tespiti açıktır: On beşinci yüzyılın ortasında Avrupa'da matbaa ortaya çıktığında, İslam kültürü zirve yıllarını çoktan geride bırakmıştı. Yazın dünyasında, yeni kitap üretim tekniğine ilgi uyandıracak bir hareketlenme yoktu. Nitekim bu Avrupa icadının Müslümanlarca benimsenmesi için üç dört asır geçmesi gerekti; daha sonra bile Müslümanlar bu icadı gönülsüzce kabullendiler.</p>
+<p class="reveal">İlk matbu Arapça eserler aslında Avrupa'da, özellikle İtalya'da çıktı. Papalık, Arapça konuşan Hristiyan cemaatler ve misyonerlik için Arapça kitaplar bastırdı; 1514'te Fano'da ibadet vakitleri hakkında bir kitap, 1516'da Cenova'da çok dilli bir Mezmurlar Kitabı yayımlandı. Ama bunların yanında, 1530 gibi erken bir tarihte Venedik'te Kur'an basıldı. Pedersen, on altı ve on yedinci yüzyıl İtalya'sındaki üç büyük Arapça yayıncıyı sayar. Roma'da kurulan Medici Press, dört İncil'i, basit bir Arapça gramer kitabını, İdrisi'nin dünya haritasını ve en önemlisi İbn Sina'nın tıp eseri "el-Kanun"u 1593'te yayımladı. Roma, Leiden, Paris, Londra ve Oxford gibi merkezlerde gramer kitapları, İncil çevirileri, Öklid çevirileri, Lokman'ın fablları ve çeşitli tarih kitapları basıldı. Kur'an'ın ilk İngilizce çevirisi ise 1734'te George Sale tarafından yayımlandı. Rusya'da bile, imparatorluk topraklarındaki Müslüman tebaa için Kur'an 1787'den itibaren defalarca basıldı.</p>
+<p class="reveal">Peki Müslüman idareciler ne yaptı? Avrupa'ya en yakın ve en güçlü Müslüman hükümdarlar olan Osmanlı sultanları, olup biteni hemen fark etti ve bu yeni faaliyetin tebaa arasında doğuracağı sonuçtan korktu. İkinci Bayezid 1485'te matbu malzeme taşımayı yasakladı; bu yasak, kısa süre sonra İslam'ın merkezî topraklarını fethedecek olan Yavuz Sultan Selim tarafından 1515'te yenilendi. Yasak yaklaşık iki yüz yıl sürdü. Ama yasak, İstanbul'da ve Selanik'te İbranice kitap basan Yahudileri kapsamıyordu; onlar Tevrat'ı, Aramice çevirisini ve bazı tefsirleri bastılar.</p>
+<p class="reveal">Değişim, on sekizinci yüzyılda geldi. Paris'e giden Yirmi Sekiz Çelebi Mehmed Efendi ile oğlu Said Efendi, baskı sanatını iyice öğrendiler ve idarecileri matbaanın önemine ikna eden de onlar oldu. 1712 tarihli bir fermanla, tefsir, hadis, fıkıh, kelam ve Kur'an gibi doğrudan dinle ilgili neşriyat dışında bütün kitapların basılmasına izin verildi; Şeyhülislam da bu izni veren bir fetva çıkarmıştı. İlk matbaa, Said Efendi ile baskı işini öğrenmiş ortağı, Macar mühtedisi İbrahim Müteferrika tarafından kuruldu. 1728'de basılan ilk eser, klasik Arapça sözlüklerden Cevheri'nin "es-Sıhah"ıydı; onu Türkçe kitaplar takip etti. Ancak matbaa, 1745 ile 1783 arasında kapalı kaldı.</p>
+<p class="reveal">Mısır'da modern çağ, Napolyon'un 1798'deki işgaliyle başladı; Napolyon yanında Arapça bir matbaa getirmişti ve bu matbaa hem ordu talimatlarının hem de o sıralarda Fransa'da basılan Lokman fabllarının basımında kullanıldı. Sonra kontrolü ele geçiren Mehmed Ali Paşa, okuma yazma bilmese de matbaanın önemini fark etti ve 1821'de Kahire dışındaki Bulak'ta resmî bir matbaa kurdu. Bulak Matbaası, yıllarca en önemli Arapça matbaa olarak kaldı; Mehmed Ali Paşa 1838'de bu matbaaya bağlı, sonradan Mısır Kraliyet Kütüphanesi'ne dönüşecek bir kütüphane kurdurdu. Yani Türkiye ve Suriye'den farklı olarak Mısır, ilk kütüphanesine yukarıdan gelen bir emirle kavuşmuş oldu; belki bu yüzden halk tarafından pek coşkuyla karşılanmadı.</p>
+<p class="reveal">Pedersen, halkın matbaaya gösterdiği tepkiyi de aktarır. Müslümanların kitaplarının her sayfasında geçen Allah adının matbaada bir şekilde saflığını yitireceği ileri sürülmüş, ayrıca kitapların ucuzlayıp yanlış ellere düşmesinden korkulmuştu. Lane'in tanıdığı bir kitapçı, bir ara bazı kitapları basmak istemiş, sonra bunun caiz olmadığı endişesiyle vazgeçmişti; oysa İstanbul'daki padişah, cevaz fetvasını yüz yıl önce almıştı. Pedersen ekler: Halk, özellikle gazetenin ortaya çıkışından sonra yeni üretim tarzına daha çok alıştı. Haftalık resmî gazete 1832'de başladı; ilk günlük gazete 1889'da kuruldu. Gazetelerin içeriğini çoğunlukla Beyrut'taki kurumlarda eğitim görmüş Suriyeliler dolduruyordu.</p>
+<p class="reveal">Burada Pedersen, kitabın belki de en derin tespitini yapar. Matbaa İslam dünyasında garip bir ikili rol oynadı. Bir yandan yeni, modern bir İslami kültür oluşturmanın aracı olarak kullanıldı; Avrupa'da görüp öğrendiklerini yazan yeni nesil yazarlar eserlerini bastırdı, Avrupa kitapları Arapçaya çevrildi. Ama öte yandan matbaa, geçmişin ihyasına hizmet etti. Tek bir yazması kaldığı için kıyıda köşede kalmış, hatta yok olma noktasına gelmiş klasik eserler, matbaa sayesinde gün ışığına çıkarıldı ve Arapça okuyabilen herkesin erişimine açıldı. Çünkü, Pedersen'in dediği gibi, İslam kültürünün temeli hâlâ sekizinci ile on birinci yüzyıllar arasında oluşturulan kendi geleneğiydi; Müslüman dünya hâlâ o entelektüel atmosferin içinde yaşıyordu. Bu yüzden klasik hadis ve fıkıh koleksiyonları, başlıca Kur'an tefsirleri, Gazali'nin yaklaşık elli eseri, Taberi'nin dünya tarihi, hep yeniden basıldı; Avrupa'da büyük masrafla basılan Taberi, Kahire'de çok daha ucuza tekrar yayımlandı.</p>
+<p class="reveal">Pedersen ayrıca, bizim pek alışkın olmadığımız bir uygulamadan söz eder: Bir Arapça kitabın kenarında, müstakil bir başka eserin basılması. Bu, bir metnin yanında şerhini, hatta haşiyesini veren eski yazmalara dayanır; orijinal metin sayfanın kenarına alınır, orta kısma şerh konur. Bu gelenek, bir kitabın kenarlarının, esas metinle doğrudan ilgisi olmayan ama aynı sahaya ait sayılabilecek çalışmalarla doldurulmasına yol açmıştı. Pedersen, Doğu'da basılan kitapların fiziki kalitesinin genellikle düşük olduğunu da söyler: sararmış, kalitesiz kâğıt, birbirine yakın yazılmış, zor seçilen harfler, tel ile tutturulduğu için açık duramayan sayfalar, özensiz mukavva ciltler. Ama ucuz olmaları, kitapların geniş bir coğrafyaya yayılmasını sağlamıştı; ve Arap yazısının zarafeti sayesinde, matbu sayfa, başka her şeye rağmen, sonuçta her zaman cezbedici bir görünüm taşıyordu.</p>
+<p class="reveal">Pedersen, son yıllarda, yani yine kendi zamanına yakın bir devirde, daha titiz bir baskının da başladığını müjdeler. 1925'te Kahire'de bir komisyon, dikkatli bir çalışmanın ardından ortak bir metni esas alan bir Kur'an yayımladı. 1927'de Kahire'deki büyük kütüphane, Kitabü'l-Eğani'nin, tıpkı Avrupa baskıları gibi, farklı yazmalardaki okumalara işaret eden yeni bir edisyonuna başladı. Daha kaliteli kâğıt ve yazı karakterleri kullanılmaya, okunması zor yerler harekelenmeye başlandı. Ve Pedersen kitabını, geleceğe dair açık bir soruyla bitirir: Önümüzdeki yıllar İslami edebiyat için ne getirecek? Bu soru, 1946'da, hâlâ cevabını bekliyordu. İşte tam bu noktada, sözü Pedersen'den alıp seksen yıl ileriye sıçramanın ve onun sorusuna kısmen cevap vermenin tam zamanı.</p>
+</div></section>
+<section id="matbaa" class="feature">
+  <div class="feature__head reveal"><p class="feature__eyebrow">Onuncu Bölümden</p>
+  <h2 class="feature__title">Matbaaya Giden Yol</h2>
+  <p class="feature__lede">Matbaa İslam dünyasına geç ve gönülsüz geldi — ama geldiğinde her şeyi değiştirdi. Bir kilometre taşına dokunun.</p></div>
+  <div class="plate reveal printtl" data-pickgroup>
+    <div class="tab-row">
+      <button class="pick tab" data-title="1450 · Gutenberg" data-body="Avrupa’da hareketli harf: Gutenberg matbaası kitabı ucuzlatır ve çoğaltır. İslam dünyası ise henüz el yazısına ve hattata sadık kalacaktır.">1450</button>
+      <button class="pick tab" data-title="1485 · Yasak" data-body="II. Bayezid, Arap harfleriyle baskıyı yasaklar. Hat sanatına ve müstensihlere duyulan derin değer, bu kararda büyük pay sahibidir.">1485</button>
+      <button class="pick tab" data-title="~1493 · İstisnalar" data-body="Yahudi, Ermeni ve Rum cemaatleri kendi harfleriyle erkenden matbaa kurar. Yasak yalnızca Arap harfli baskıyı kapsıyordu.">1493</button>
+      <button class="pick tab" data-title="1728 · Müteferrika" data-body="İbrahim Müteferrika ve Said Efendi ilk Türk matbaasını kurar. Basılan ilk eser, klasik bir Arapça-Türkçe sözlük olan Vankulu Lügati’dir (1729).">1728</button>
+      <button class="pick tab" data-title="1821 · Bulak" data-body="Kahire’de Mehmed Ali Paşa’nın kurduğu Bulak Matbaası, Arap dünyasında baskıyı yaygınlaştıran asıl atılımdır.">1821</button>
+      <button class="pick tab" data-title="1831 · İlk gazete" data-body="Takvim-i Vekayi, Osmanlı’nın ilk resmî gazetesi olarak çıkar. Matbu kelime artık sadece kitapta değil, günlük hayattadır.">1831</button>
+    </div>
+    <div class="ptl-detail pg-detail" data-detail><h4 data-slot="title"></h4><p data-slot="body"></p></div>
+  </div>
+  <div class="notebox reveal"><span class="notebox__tag">İlk matbu kitaplar</span><p>Müteferrika’nın ömrü boyunca bastığı eser sayısı yirmiyi geçmedi; ama aralarında bir sözlük (Vankulu), bir coğrafya başyapıtı (Cihannüma) ve tarih kitapları vardı. Az ama çığır açan bir başlangıç.</p></div>
+</section>
+
+<section id="modern" class="chapter is-modern">
+<header class="chapter__head reveal">
+<div class="chapter__marker chapter__marker--glyph">✦</div>
+<p class="chapter__eyebrow">Sonsöz · Bugün</p>
+<h2 class="chapter__title">Pedersen'den Bu Yana Seksen Yıl</h2>
+<div class="orn"><i></i></div>
+</header>
+<div class="chapter__body">
+<p class="reveal"><span class="dropcap">Ş</span>imdi tamamen kitabın dışına çıkıyoruz. Bundan sonra anlatacaklarım Pedersen'in eserinde yoktur; hepsi, kitabın yazıldığı 1946'dan bugüne kadar yaşanan gelişmelerdir.</p>
+<p class="reveal">Önce en eski Kur'an yazmaları meselesine dönelim, çünkü Pedersen bu konuda en çok eskiyen yazardır. O, elindeki bilgiyle, kesin tarihli en eski Kur'an nüshalarının sekizinci yüzyıla kadar gittiğini düşünüyordu. Bugün durum tamamen değişti.</p>
+<p class="reveal">İki büyük gelişme oldu. Birincisi, 1972 yılında Yemen'in başkenti San'a'daki büyük caminin onarımı sırasında, çatı arasında binlerce eski yazma parçası bulundu. Hatırlayın, Pedersen tam da bilinmeyen yazmaların bir gün böyle bölgelerden çıkabileceğini söylemişti; bu, neredeyse bir kehanet gibi gerçekleşti. Bu parçaların arasında, alttaki yazısı kazınıp üzerine yeniden yazılmış, yani palimpsest denilen bir Kur'an vardı. Bu San'a yazmasının alttaki metni, bilinen standart Kur'an'dan bazı küçük farklılıklar gösteriyordu ve bu, erken dönem Kur'an metninin tarihi üzerine yoğun bilimsel tartışmaları başlattı.</p>
+<p class="reveal">İkincisi, daha da çarpıcıdır: radyokarbon, yani karbon-14 tarihleme yöntemiyle Kur'an parçalarının tarihlenmesi. 2015 yılında İngiltere'deki Birmingham Üniversitesi'nde, koleksiyonlarında yıllardır duran iki parşömen yaprağının karbon testi yapıldı. Oxford Üniversitesi'ndeki laboratuvarda yapılan test, parşömenin yüzde 95'ten fazla bir olasılıkla 568 ile 645 yılları arasına ait olduğunu gösterdi. Yani bu yapraklar, Hz. Peygamber'in yaşadığı döneme, hatta belki onun hayatına kadar uzanıyordu. Hicazi denilen erken Arap yazısıyla yazılmış bu parçalar, Kehf, Meryem ve Tâhâ surelerinden bölümler içeriyordu. Benzer şekilde Almanya'daki Tübingen'de ve Stanford'da bulunan parçalar da çok erken tarihlere işaret etti. İlginç olan, bu Birmingham yapraklarının daha sonra Paris'teki bir yazmayla aynı esere ait olduğunun anlaşılması ve muhtemelen Mısır'ın en eski camisi olan Fustat'taki Amr İbnü'l-As Camii'nden geldiğinin düşünülmesidir; yani Pedersen'in anlattığı o eski cami kütüphanelerinden birinden.</p>
+<p class="reveal">Burada dürüst olmak gerekir: bu tarihlemeler bilim dünyasında tartışmasız kabul görmüş değildir. Önde gelen el yazması uzmanı François Déroche, radyokarbon tarihlemenin güvenilirliği konusunda çekinceler dile getirdi; çünkü yöntem, yazının yazıldığı tarihi değil, parşömenin yapıldığı hayvanın öldüğü tarihi verir ve bu ikisi onlarca yıl farklı olabilir. Yalova Üniversitesi'nden Süleyman Berk gibi bazı araştırmacılar, harflerin karakterine bakarak bu yaprakların Emevi dönemine ait olduğunu, dolayısıyla en eski nüsha olamayacağını savundu. Türkiye'deki çalışmalar açısından önemli bir noktayı da ekleyelim: Tayyar Altıkulaç, Hz. Osman'a nispet edilen ve Türk ve İslam Eserleri Müzesi'nde bulunan mushafı 2007'de yayımladı; bu çalışma, en eski Kur'an nüshalarının hicri birinci yüzyıla kadar gittiğini gösteren bulgular arasında sayılır. Aslında kitabın İngilizce editörü Hillenbrand, daha o zaman bir dipnotta, kesin olarak yedinci yüzyıla ait bir Kur'an bilinmediğini söylemişti; işte Türkçe baskının editörü, tam bu noktaya, Altıkulaç'ın bulgularının bu kanaati artık doğrulamadığını belirten bir not düşmüştür. Kısacası Pedersen'in zamanında bir tahminden ibaret olan en erken Kur'an metni meselesi, bugün laboratuvar verileri, çok katmanlı dijital görüntüleme ve hararetli akademik münazaranın konusudur.</p>
+<p class="reveal">Şimdi ikinci büyük değişime gelelim: dijitalleşme. Pedersen, kitabının her yerinde, yazmaların ne kadar kırılgan olduğundan, savaşlarda, yangınlarda, yağmalarda nasıl yok olduğundan yakınır. Bir zamanlar her büyük kütüphanede bulunan Taberi'nin tarihinin tek bir sayfasının bile kalmadığı durumlardan bahseder. İşte bu trajedi, son yirmi otuz yılda kısmen tersine döndü. Çünkü artık el yazmaları yüksek çözünürlükle taranıp dijital ortama aktarılıyor ve internette herkesin erişimine açılıyor.</p>
+<p class="reveal">Bu çabaların en etkileyici örneği, Amerika'daki Hill Müzesi ve El Yazması Kütüphanesi'nin çalışmalarıdır. Bu kurum, dünyanın dört bir yanında, özellikle de tehlike altındaki koleksiyonlarda yüz binlerce İslam el yazmasını dijitalleştirdi. En dramatik örnek Mali'deki Timbuktu yazmalarıdır. 2012'de Timbuktu silahlı gruplarca işgal edildiğinde, şehrin paha biçilmez el yazmaları büyük bir tehlikeye girdi. Yerel aileler ve kütüphaneciler, bu yazmaları metal sandıklara doldurup tekneler ve kamyonlarla gizlice başkent Bamako'ya kaçırdılar; böylece çoğu kurtarıldı. Sonra bu yazmalar tek tek tarandı. Yalnızca Mali'de üç yüz binden fazla yazma dijitalleştirildi ve bunlar dört buçuk milyondan fazla dijital görüntü oluşturdu. Bu, dünyadaki dijitalleştirilmiş İslam el yazmalarının en büyük tek kaynağıdır. Benzer projeler Yemen'in Zeydi geleneğinden Etiyopya'daki Harar'a, Kudüs'ün aile kütüphanelerinden Gazze'deki camilere, Bosna'dan Pakistan'a kadar sürüyor. Düşünün: Pedersen'in "kayboldu" diye yas tuttuğu, Selahaddin'in yağmasında dağılan, kıtlıkta yenilen, savaşta yakılan o kitap kültürünün torunları, bugün bulutta, sunucularda, herkesin erişimine açık duruyor. Türkiye'deki Süleymaniye Kütüphanesi, dünyanın en büyük el yazması koleksiyonlarından birine ev sahipliği yapıyor ve bu hazine de giderek dijital ortama taşınıyor.</p>
+<p class="reveal">Üçüncü gelişme daha da yenidir: yapay zekâ ve Arapça metin tanıma. Pedersen'in zamanında bir yazmayı okumak, yıllar süren bir uzmanlık işiydi; hatırlayın, kendisi de harekesiz Arapçayı okumanın daima güçlüklerle dolu olduğunu söylemişti. Bugün ise bilgisayarlar, Arap harfli metinleri otomatik olarak tanıyıp dijital metne çevirebiliyor. 2016'da kurulan OpenITI gibi projeler, hem Arapça optik karakter tanımayı geliştirmeye hem de devasa dijital metin külliyatları oluşturmaya odaklanıyor. Böylece milyonlarca sayfalık klasik Arapça edebiyat, aranabilir, incelenebilir, karşılaştırılabilir hale geliyor. Pedersen'in tek tek elle taradığı, "şu eserin sadece ismi biliniyor" diye hayıflandığı metinler, artık dijital olarak taranıp analiz edilebiliyor. Hatta bilgisayarlar, isnad zincirlerini, yani Pedersen'in kalbine indiği o ravi silsilelerini, binlerce metin arasında otomatik olarak izleyebiliyor; böylece Ortaçağ alimlerinin elle kurduğu o devasa aktarım ağı, bugün dijital olarak yeniden haritalanıyor.</p>
+<p class="reveal">Ve şimdi en güzel noktaya geliyoruz; çünkü bu hikâye, başladığı yere geri dönüyor.</p>
+<p class="reveal">Pedersen'in bütün kitabı, aslında tek bir büyük yolculuğun hikâyesidir. Şifahi sözden başladık: çölde şiirini ezbere okuyan ravi, camide vahyi müminlere ezberleten Peygamber, hocasının sözlerini halka yazdıran alim, kitabını insanların önünde defalarca sesli okutan müellif. Sonra yazıya geçtik: parşömen, papirüs, Talas Savaşı'ndan gelen kâğıt; Kufi, nesih, sülüs; İbn Mukle'nin kesilen eli, İbnü'l-Bevvab'ın taklit ettiği eski cilt, hattatların kutsal kalemleri. Sonra büyük kütüphanelere ve nihayet matbaaya geçtik, geç ve gönülsüzce. Pedersen, İslam kitap kültürünün ruhunun, yazılı sözün her zaman şifahi sözün bir temsili sayılmasında olduğunu söylemişti. Bir Arap için okumak, daima sesli okumaktı.</p>
+<p class="reveal">Şimdi şu ana bakın. Bu metni okumuyorsunuz; dinliyorsunuz. Seksen yıl önce Danca yazılmış bir kitabın özeti, şu anda yapay bir ses tarafından size yüksek sesle okunuyor. Pedersen'in "yazılı söz, şifahi sözün temsilidir" dediği o eski anlayış, dijital biçimde geri döndü. Çölde şiir okuyan ravinin yerini, bugün makine aldı. Kâğıt yüzyıllar boyunca sözü taşıdı; şimdi söz, yeniden sese dönüştü. Yani Pedersen'in anlattığı yolculuk hiç bitmedi; sadece yeni bir halkaya ulaştı. Ve siz, bu satırları dinleyerek, o yolculuğun en yeni durağında duruyorsunuz. Bir bakıma, Ezher Camii'nde gövdesini sallayarak yüksek sesle okuyan o öğrenci ile, kulaklığından bu özeti dinleyen sizin aranızda, bin yıllık ama hâlâ canlı bir bağ var: ikiniz de kitabı gözünüzle değil, kulağınızla alıyorsunuz.</p>
+<p class="reveal">Pedersen'in 1946'da sorduğu soru, "önümüzdeki yıllar İslami edebiyat için ne getirecek" sorusu, hâlâ tam olarak cevaplanmış değil. Ama şu kadarını söyleyebiliriz: getirdiği şeylerin başında, kaybolmaya yüz tutmuş bir mirasın dijital olarak ölümsüzleşmesi, en eski metinlerin bilimle yeniden tarihlenmesi ve sözün, teknoloji sayesinde yeniden insan kulağına dönmesi geliyor. Pedersen, kitabın doğuşundan bir kitapseverin eline geçişine kadarki yolu anlatan ilk Avrupalı bilim adamıydı. Bugün o yol, onun hayal bile edemeyeceği yerlere uzandı. Ama yolun başındaki o ilk hakikat hâlâ geçerli: İslam medeniyetinde kitap, sadece bir nesne değil, kalpten kalbe, dilden dile, şimdi de sesten sese aktarılan canlı bir gelenektir.</p>
+<p class="reveal">Dinlediğiniz için teşekkür ederim. Pedersen'in eseri, yüz yıla yakın bir zaman önce yazılmış olmasına rağmen, bir medeniyetin kitaba duyduğu derin sevgiyi anlatan en güzel kitaplardan biri olmaya devam ediyor. Ve umarım bu özet, sizi bir gün asıl eseri, bütün dipnotları ve resimleriyle birlikte okumaya, ya da dinlemeye yöneltir.</p>
+</div></section>
+
+<section id="yolculuk" class="feature">
+  <div class="feature__head reveal">
+    <p class="feature__eyebrow">Sonuç</p>
+    <h2 class="feature__title">Sözden Sese</h2>
+    <p class="feature__lede">Pedersen'in kitabının asıl tezi: kitabın hâli çağdan çağa değişti, ama aktarımın kendisi hiç durmadı.</p>
+  </div>
+  <div class="journey reveal">
+    <div class="journey__steps">
+      <span class="journey__line" aria-hidden="true"></span>
+      <div class="j-step"><div class="j-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 9.5v5"/><path d="M9 6.5v11"/><path d="M13 9v5.5"/><path d="M17 4.5c2.4 2.2 2.4 12.8 0 15"/><path d="M20 7c1.3 1.6 1.3 8.4 0 10"/></svg></div><p class="j-num">Önce</p><h3 class="j-title">Şifahi Söz</h3><p class="j-desc">Çölde şiirini ezberleyen ravi; vahyi müminlere ezberleten Peygamber; eserini halkın önünde sesli okutan müellif.</p></div>
+      <div class="j-step"><div class="j-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19c0-6 3-12 9-15-1.5 4-2 6-2 9"/><path d="M6 19l4-1.5"/><path d="M6 19c3 .5 6-.5 8-2"/><path d="M9 13.5l3 1"/></svg></div><p class="j-num">Sonra</p><h3 class="j-title">El Yazması</h3><p class="j-desc">Kamış kalem, parşömen, Talas'tan gelen kâğıt; Kufî'den nesihe, hattatın altın harfleri, tezhipli ciltler.</p></div>
+      <div class="j-step"><div class="j-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="6" rx="1"/><path d="M5 10v3h14v-3"/><rect x="8" y="15" width="8" height="5" rx="1"/><path d="M12 4V2"/></svg></div><p class="j-num">Ardından</p><h3 class="j-title">Matbaa</h3><p class="j-desc">Müteferrika'dan Bulak'a; geç ve gönülsüz gelen, ama hem yeni bir kültürü doğuran hem klasiği ihya eden teknik.</p></div>
+      <div class="j-step"><div class="j-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 12h2l1.5-3 2.5 6 1.5-3H18"/></svg></div><p class="j-num">Bugün</p><h3 class="j-title">Dijital Ses</h3><p class="j-desc">Taranan milyonlarca yaprak, yapay zekâ ile okunan metinler — ve şu an dinlediğiniz ya da okuduğunuz bu site.</p></div>
+    </div>
+    <p class="journey__loop">Söz; parşömenden, kâğıttan ve matbaadan geçti, sonra yeniden sese döndü. Ezher'de gövdesini sallayarak yüksek sesle okuyan öğrenciyle sizin aranızda, bin yıllık ama hâlâ canlı bir bağ var.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot__mark">✦</div>
+  <p>“Kitap, yalnızca bir nesne değil; kalpten kalbe, dilden dile, şimdi de sesten sese aktarılan canlı bir gelenektir.”</p>
+  <a class="totop" href="#top">Başa Dön</a>
+  <small>Bu interaktif deneyim, Johannes Pedersen'in <em>İslam Dünyasında Kitabın Tarihi</em> (Den Arabiske Bog, 1946; çev. Mustafa Macit Karagözoğlu, Klasik Yayınları) adlı eseri temel alınarak hazırlanmış bir özettir. “Modern Not” etiketli bölümler ve Sonsöz, esere ait olmayıp günümüzün bilgisiyle eklenmiştir.</small>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+document.documentElement.classList.add('js');
+(function(){
+  var root=document.documentElement, body=document.body;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // progress
+  var prog=document.querySelector('.progress');
+  function onScroll(){var h=document.documentElement;var max=h.scrollHeight-h.clientHeight;
+    prog.style.width=(max>0?(h.scrollTop/max*100):0).toFixed(2)+'%';}
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // reveal
+  var revs=document.querySelectorAll('.reveal');
+  if(!rm){var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target);}});},
+    {threshold:0.10,rootMargin:'0px 0px -7% 0px'});
+    revs.forEach(function(r){io.observe(r);});}
+  else{revs.forEach(function(r){r.classList.add('is-visible');});}
+
+  // active nav
+  function setActive(id){document.querySelectorAll('[data-target]').forEach(function(a){
+    a.classList.toggle('is-active',a.dataset.target===id);});}
+  var navIo=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting) setActive(e.target.id);});},{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('main section[id]').forEach(function(s){navIo.observe(s);});
+
+  // theme
+  var tb=document.getElementById('themeToggle');
+  tb.addEventListener('click',function(){
+    var next=(root.getAttribute('data-theme')==='vitrine')?'parchment':'vitrine';
+    root.setAttribute('data-theme',next);
+    tb.setAttribute('aria-pressed',next==='parchment');
+    tb.querySelector('.btn__txt').textContent=(next==='vitrine')?'Parşömen':'Vitrin';
+  });
+
+  // modern toggle
+  var mb=document.getElementById('modernToggle');
+  mb.addEventListener('click',function(){
+    var hidden=body.classList.toggle('hide-modern');
+    mb.setAttribute('aria-pressed',String(!hidden));
+    mb.querySelector('.btn__txt').textContent=hidden?'Modern notlar kapalı':'Modern notlar açık';
+  });
+
+  // menu
+  var menuBtn=document.getElementById('menuToggle'), menu=document.getElementById('menu');
+  menuBtn.addEventListener('click',function(){
+    var open=menu.classList.toggle('is-open');
+    menuBtn.setAttribute('aria-expanded',String(open));
+  });
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){
+    menu.classList.remove('is-open');menuBtn.setAttribute('aria-expanded','false');});});
+
+  // timeline
+  var items=[].slice.call(document.querySelectorAll('.tl-item'));
+  var dy=document.querySelector('.tl-detail__year'), dt=document.querySelector('.tl-detail__text');
+  function sel(el){items.forEach(function(i){i.classList.toggle('is-active',i===el);});
+    dy.textContent=el.dataset.year; dt.textContent=el.dataset.desc;}
+  items.forEach(function(el){el.addEventListener('click',function(){sel(el);
+      el.scrollIntoView({inline:'center',block:'nearest',behavior:rm?'auto':'smooth'});});
+    el.addEventListener('mouseenter',function(){sel(el);});});
+  if(items[0]) sel(items[0]);
+
+  // journey + generic animate-in containers (maps, charts)
+  var animos=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('is-live');animos.unobserve(e.target);}});},{threshold:0.22});
+  document.querySelectorAll('.journey,[data-animate]').forEach(function(el){animos.observe(el);});
+
+  // --- interactive pick / detail groups ---
+  function bindPicks(){
+    document.querySelectorAll("[data-pickgroup]").forEach(function(group){
+      var picks=[].slice.call(group.querySelectorAll(".pick"));
+      var detail=group.querySelector("[data-detail]");
+      var display=group.querySelector("[data-display]");
+      function fill(name,val){ if(!detail)return; var el=detail.querySelector('[data-slot="'+name+'"]'); if(el) el.textContent=(val||""); }
+      function apply(b){
+        picks.forEach(function(p){p.classList.toggle("is-active",p===b);});
+        if(detail){ detail.style.opacity="0"; requestAnimationFrame(function(){requestAnimationFrame(function(){detail.style.opacity="1";});}); }
+        fill("title",b.getAttribute("data-title"));
+        fill("body",b.getAttribute("data-body"));
+        fill("extra",b.getAttribute("data-extra"));
+        ["ph","ar","arab","grk","lat"].forEach(function(k){ var v=b.getAttribute("data-"+k); if(v!==null){ var c=group.querySelector('[data-cell="'+k+'"]'); if(c) c.textContent=v; } });
+        if(display && b.getAttribute("data-font")) display.style.fontFamily=b.getAttribute("data-font");
+        var part=b.getAttribute("data-part");
+        if(part){ group.querySelectorAll("[data-hot]").forEach(function(el){ el.classList.toggle("is-hot",el.getAttribute("data-hot")===part); }); }
+      }
+      picks.forEach(function(b){
+        b.addEventListener("click",function(){apply(b);});
+        if(group.hasAttribute("data-hover")) b.addEventListener("mouseenter",function(){apply(b);});
+      });
+      if(picks[0]) apply(picks[0]);
+    });
+  }
+  bindPicks();
+
+  // --- stepper prev / next ---
+  document.querySelectorAll("[data-stepper]").forEach(function(st){
+    var picks=[].slice.call(st.querySelectorAll(".pick"));
+    function idx(){for(var i=0;i<picks.length;i++){if(picks[i].classList.contains("is-active"))return i;}return 0;}
+    var p=st.querySelector(".mill-prev"), n=st.querySelector(".mill-next");
+    if(p) p.addEventListener("click",function(){var i=idx();if(i>0)picks[i-1].click();});
+    if(n) n.addEventListener("click",function(){var i=idx();if(i<picks.length-1)picks[i+1].click();});
+  });
+
+  // --- leaflet watercolor maps ---
+  var mapsToFix=[];
+  function initMaps(){
+    if(typeof L==="undefined") return;
+    var WC="https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg";
+    var ATTR="&copy; Stadia Maps · Stamen Design · OpenMapTiles · OpenStreetMap";
+    var pe=document.getElementById("map-paper");
+    if(pe){
+      var m=L.map(pe,{scrollWheelZoom:false});
+      L.tileLayer(WC,{minZoom:2,maxZoom:16,attribution:ATTR}).addTo(m);
+      var pts=[[34.34,108.94],[42.90,71.39],[39.65,66.96],[33.31,44.36],[33.51,36.29],[30.04,31.24],[35.68,10.10],[38.99,-0.52],[43.34,12.91]];
+      var info=[["Çin","M.S. 105 — kâğıdın icadı"],["Talas","751 — esir ustalar sırrı taşır"],["Semerkand","İlk büyük kâğıt merkezi"],["Bağdat","793 — ilk kâğıt imalathanesi"],["Şam · Trablus","Suriye kâğıdı ünlenir"],["Mısır · Fustat","~900 — papirüsün yerini alır"],["Kayravan","Kuzey Afrika’ya geçiş"],["Şatıbe","12. yy — Endülüs’te ilk kâğıt"],["Fabriano","Avrupa — su gücüyle kâğıt"]];
+      var poly=L.polyline(pts,{color:"#c8a24c",weight:2.5,opacity:.95,dashArray:"6 9"}).addTo(m);
+      pts.forEach(function(pt,i){ L.circleMarker(pt,{radius:6,color:"#c8a24c",weight:2,fillColor:"#171310",fillOpacity:1}).addTo(m).bindPopup("<b>"+info[i][0]+"</b><br>"+info[i][1]); });
+      m.fitBounds(poly.getBounds().pad(0.12));
+      mapsToFix.push(m);
+    }
+    var le=document.getElementById("map-lib");
+    if(le){
+      var m2=L.map(le,{scrollWheelZoom:false});
+      L.tileLayer(WC,{minZoom:2,maxZoom:16,attribution:ATTR}).addTo(m2);
+      var libs=[[37.89,-4.78,"Kurtuba","Katalog 44 deste; Endülüs’ün kitap başkenti"],[30.04,31.24,"Kahire","Dârü’l-ilm — 40 oda, 18.000 felsefe kitabı"],[33.31,44.36,"Bağdat","Beytü’l-Hikme — tercüme hareketinin kalbi"],[29.59,52.58,"Şiraz","Adudüddevle — 360 oda, cennet gibi düzen"],[39.77,64.42,"Buhara","Sâmânî kütüphanesi — İbn Sina’nın uğrağı"]];
+      var bb=[];
+      libs.forEach(function(x){ L.circleMarker([x[0],x[1]],{radius:7,color:"#c8a24c",weight:2,fillColor:"#171310",fillOpacity:1}).addTo(m2).bindPopup("<b>"+x[2]+"</b><br>"+x[3]); bb.push([x[0],x[1]]); });
+      m2.fitBounds(L.latLngBounds(bb).pad(0.2));
+      mapsToFix.push(m2);
+    }
+  }
+  initMaps();
+  if(mapsToFix.length){
+    var mo=new IntersectionObserver(function(es){es.forEach(function(e){ if(e.isIntersecting){ mapsToFix.forEach(function(mp){ setTimeout(function(){mp.invalidateSize();},80); }); } });},{threshold:0.02});
+    document.querySelectorAll(".leafmap").forEach(function(el){mo.observe(el);});
+  }
+})();
+</script>
+</body>
+</html>
